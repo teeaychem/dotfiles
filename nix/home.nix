@@ -79,15 +79,27 @@ in
 
     home.packages = [
       pkgs.bat
+      pkgs.dasel
+      pkgs.delta
       pkgs.difftastic
+      pkgs.direnv
       pkgs.fd
+      pkgs.fish
+      pkgs.fish-lsp
       pkgs.fzf
       pkgs.gh
       pkgs.git
+      pkgs.git-lfs
+      pkgs.htop
+      pkgs.hunspell
       pkgs.jq
+      pkgs.neovim
+      pkgs.nil
       pkgs.ripgrep
       pkgs.shellcheck
       pkgs.tmux
+      pkgs.tree
+      pkgs.zellij
       pkgs.zoxide
 
       # Provide the same session environment in fish syntax for the native config.

@@ -2,7 +2,6 @@ tap "wader/tap"
 
 brew "bitwise"
 brew "coreutils" # GNU File, Shell, and Text utilities
-brew "difftastic"
 brew "gnupg"
 brew "grep"
 brew "imagemagick"

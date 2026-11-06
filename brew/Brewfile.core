@@ -1,23 +1,10 @@
 brew "cmake"
-brew "dasel"
-brew "direnv"
-brew "fish"
 brew "gdb"
 brew "gforth"
-brew "htop"
-brew "hunspell"
 brew "lld"
-brew "neovim"
 brew "pre-commit"
 brew "texlive"
-brew "tree"
 brew "typos-cli"
-brew "zellij"
-
-# git
-
-brew "git-delta"
-brew "git-lfs"
 
 # javascript
 
