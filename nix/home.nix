@@ -40,6 +40,87 @@ let
   );
   /*nixfmt:enable*/
 
+  dataPackages = [
+    pkgs.bitwise
+    pkgs.dasel
+    pkgs.fq
+    pkgs.jq
+  ];
+
+  diffPackages = [
+    pkgs.delta
+    pkgs.difftastic
+  ];
+
+  editingPackages = [
+    pkgs.hunspell
+    pkgs.neovim
+  ];
+
+  formattingPackages = [
+    pkgs.gersemi
+    pkgs.shfmt
+  ];
+
+  gitPackages = [
+    pkgs.gh
+    pkgs.git
+    pkgs.git-filter-repo
+    pkgs.git-lfs
+  ];
+
+  languageServerPackages = [
+    pkgs.fish-lsp
+    pkgs.marksman
+    pkgs.neocmakelsp
+    pkgs.nil
+    pkgs.taplo
+    pkgs.texlab
+  ];
+
+  lintingPackages = [
+    pkgs.shellcheck
+  ];
+
+  monitoringPackages = [
+    pkgs.htop
+  ];
+
+  renderingPackages = [
+    pkgs.comrak
+  ];
+
+  searchPackages = [
+    pkgs.fd
+    pkgs.fzf
+    pkgs.gnugrep
+    pkgs.ripgrep
+  ];
+
+  shellPackages = [
+    pkgs.direnv
+    pkgs.fish
+    pkgs.zoxide
+  ];
+
+  viewingPackages = [
+    pkgs.bat
+    pkgs.tree
+  ];
+
+  workspacePackages = [
+    pkgs.tmux
+    pkgs.zellij
+  ];
+
+  # Provide the same session environment in fish syntax for the native config.
+  fishSessionVariables = pkgs.runCommandLocal "hm-session-vars.fish"
+    { nativeBuildInputs = [ pkgs.buildPackages.babelfish ]; }
+    ''
+      mkdir -p "$out/etc/profile.d"
+      babelfish < ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh > "$out/etc/profile.d/hm-session-vars.fish"
+    '';
+
 in
 {
   imports = [
@@ -77,40 +158,21 @@ in
       "${config.home.sessionVariables.ELAN_HOME}/bin"
     ];
 
-    home.packages = [
-      pkgs.bat
-      pkgs.dasel
-      pkgs.delta
-      pkgs.difftastic
-      pkgs.direnv
-      pkgs.fd
-      pkgs.fish
-      pkgs.fish-lsp
-      pkgs.fzf
-      pkgs.gh
-      pkgs.git
-      pkgs.git-lfs
-      pkgs.htop
-      pkgs.hunspell
-      pkgs.jq
-      pkgs.neovim
-      pkgs.nil
-      pkgs.ripgrep
-      pkgs.shellcheck
-      pkgs.tmux
-      pkgs.tree
-      pkgs.zellij
-      pkgs.zoxide
-
-      # Provide the same session environment in fish syntax for the native config.
-      (pkgs.runCommandLocal "hm-session-vars.fish"
-        { nativeBuildInputs = [ pkgs.buildPackages.babelfish ]; }
-        ''
-          mkdir -p "$out/etc/profile.d"
-          babelfish < ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh > "$out/etc/profile.d/hm-session-vars.fish"
-        ''
-      )
-    ];
+    home.packages =
+      dataPackages
+      ++ diffPackages
+      ++ editingPackages
+      ++ formattingPackages
+      ++ gitPackages
+      ++ languageServerPackages
+      ++ lintingPackages
+      ++ monitoringPackages
+      ++ renderingPackages
+      ++ searchPackages
+      ++ shellPackages
+      ++ viewingPackages
+      ++ workspacePackages
+      ++ [ fishSessionVariables ];
 
     xdg.enable = true;
 
