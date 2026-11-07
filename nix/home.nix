@@ -113,17 +113,10 @@ let
     pkgs.zellij
   ];
 
-  # Provide the same session environment in fish syntax for the native config.
-  fishSessionVariables = pkgs.runCommandLocal "hm-session-vars.fish"
-    { nativeBuildInputs = [ pkgs.buildPackages.babelfish ]; }
-    ''
-      mkdir -p "$out/etc/profile.d"
-      babelfish < ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh > "$out/etc/profile.d/hm-session-vars.fish"
-    '';
-
 in
 {
   imports = [
+    ./shell-environment.nix
     ./reload-home-manager.nix
     (import ./aliases.nix {
       files = [ ../dotconfig/shell/aliases.toml ];
@@ -146,18 +139,6 @@ in
       }
     ];
 
-    home.sessionVariables = lib.mergeAttrsList (
-      map (file: import file { inherit config; }) [
-        ./session-variables.nix
-      ]
-    );
-
-    home.sessionPath = [
-      "${config.home.homeDirectory}/.cargo/bin"
-      "${config.home.homeDirectory}/.local/bin"
-      "${config.home.sessionVariables.ELAN_HOME}/bin"
-    ];
-
     home.packages =
       dataPackages
       ++ diffPackages
@@ -171,8 +152,7 @@ in
       ++ searchPackages
       ++ shellPackages
       ++ viewingPackages
-      ++ workspacePackages
-      ++ [ fishSessionVariables ];
+      ++ workspacePackages;
 
     xdg.enable = true;
 

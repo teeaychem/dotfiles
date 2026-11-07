@@ -1,45 +1,7 @@
 # https://wiki.archlinux.org/title/XDG_Base_Directory
 # https://specifications.freedesktop.org/basedir-spec/latest/
 
-set -gx XDG_CONFIG_HOME $HOME/.config
-set -gx XDG_STATE_HOME $HOME/.local/state
-set -gx XDG_DATA_HOME $HOME/.local/share
-set -gx XDG_CACHE_HOME $HOME/.cache
-
-set -q HOMEBREW_PREFIX; or switch (uname)
-    case Darwin
-        set -gx HOMEBREW_PREFIX /opt/homebrew
-    case Linux
-        set -gx HOMEBREW_PREFIX /home/linuxbrew/.linuxbrew
-end
-
-if test -x "$HOMEBREW_PREFIX/bin/brew"
-    "$HOMEBREW_PREFIX/bin/brew" shellenv fish | source
-end
-
-# Nix initializes its profile paths independently of Homebrew.
-if test -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
-    source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
-else if test -r "$XDG_STATE_HOME/nix/profile/etc/profile.d/nix.fish"
-    source "$XDG_STATE_HOME/nix/profile/etc/profile.d/nix.fish"
-else if test -r "$HOME/.nix-profile/etc/profile.d/nix.fish"
-    source "$HOME/.nix-profile/etc/profile.d/nix.fish"
-end
-
-# Nix may have initialized before brew shellenv, or in a parent shell.
-# Restore profile precedence even when its initialization guard skips setup.
-for nix_profile in (string split --no-empty ' ' -- "$NIX_PROFILES")
-    fish_add_path --prepend --move --path "$nix_profile/bin"
-end
-
-# Search active profiles from highest priority, then standard user-profile locations.
-for nix_profile in (string split --no-empty ' ' -- "$NIX_PROFILES")[-1..1] "$XDG_STATE_HOME/nix/profile" "$HOME/.nix-profile"
-    if test -r "$nix_profile/etc/profile.d/hm-session-vars.fish"
-        source "$nix_profile/etc/profile.d/hm-session-vars.fish"
-        break
-    end
-end
-set -e nix_profile
+source "$__fish_config_dir/../shell/environment.fish"
 
 # GnuPG terminal prompts.
 if status is-interactive; and test -t 0

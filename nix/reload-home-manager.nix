@@ -15,10 +15,9 @@ let
   };
 
   reload = shell: ''
-    unset __HM_SESS_VARS_SOURCED
-    # Use the native source builtin; these files are already shell-specific.
-    builtin source ${lib.escapeShellArg "${config.home.profileDirectory}/etc/profile.d/hm-session-vars.${shell.sessionExtension}"}
+    builtin source ${lib.escapeShellArg "${config.xdg.configHome}/shell/environment.${shell.sessionExtension}"}
     builtin source ${lib.escapeShellArg "${config.xdg.configHome}/${shell.name}/aliases.${shell.name}"}
+    ${lib.optionalString (shell.name == "zsh") "rehash"}
   '';
 in
 {
