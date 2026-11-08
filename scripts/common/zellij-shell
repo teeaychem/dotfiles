@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Initialize the session environment before selecting a shell.
-session_environment="${XDG_CONFIG_HOME:-$HOME/.config}/shell/environment.sh"
+session_environment="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/environment.zsh"
 if [ -r "$session_environment" ]; then
     # shellcheck source=/dev/null
     . "$session_environment"

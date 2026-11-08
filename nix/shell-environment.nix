@@ -104,7 +104,7 @@ in
   };
 
   xdg.configFile = {
-    "shell/environment.sh".source = "${sessionEnvironment}/environment.sh";
-    "shell/environment.fish".source = "${sessionEnvironment}/environment.fish";
+    "zsh/environment.zsh".source = "${sessionEnvironment}/environment.sh";
+    "fish/environment.fish".source = "${sessionEnvironment}/environment.fish";
   };
 }

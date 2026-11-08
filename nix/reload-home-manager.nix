@@ -7,15 +7,13 @@
 let
   fish = {
     name = "fish";
-    sessionExtension = "fish";
   };
   zsh = {
     name = "zsh";
-    sessionExtension = "sh";
   };
 
   reload = shell: ''
-    builtin source ${lib.escapeShellArg "${config.xdg.configHome}/shell/environment.${shell.sessionExtension}"}
+    builtin source ${lib.escapeShellArg "${config.xdg.configHome}/${shell.name}/environment.${shell.name}"}
     builtin source ${lib.escapeShellArg "${config.xdg.configHome}/${shell.name}/aliases.${shell.name}"}
     ${lib.optionalString (shell.name == "zsh") "rehash"}
   '';

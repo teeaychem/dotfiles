@@ -1,7 +1,7 @@
 # https://wiki.archlinux.org/title/XDG_Base_Directory
 # https://specifications.freedesktop.org/basedir-spec/latest/
 
-source "$__fish_config_dir/../shell/environment.fish"
+source "$__fish_config_dir/environment.fish"
 
 # GnuPG terminal prompts.
 if status is-interactive; and test -t 0
