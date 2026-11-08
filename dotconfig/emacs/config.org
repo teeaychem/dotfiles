@@ -2070,6 +2070,11 @@ https://robert.kra.hn/posts/rust-emacs-setup/
 
   :config
   (add-to-list 'TeX-command-list
+               '("ClutTeX"
+                 "cluttex -e lualatex %(output-dir) --output=%s.pdf --shell-escape --synctex=1 %t"
+                 TeX-run-TeX nil (LaTeX-mode docTeX-mode)
+                 :help "Build with ClutTeX using LuaLaTeX"))
+  (add-to-list 'TeX-command-list
                '("LatexMk (force)"
                  "latexmk -g %(latexmk-out) %(file-line-error) %(output-dir) %`%(extraopts) %S%(mode)%' %t"
                  TeX-run-TeX nil (LaTeX-mode docTeX-mode)
