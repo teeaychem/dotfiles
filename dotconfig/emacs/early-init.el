@@ -16,11 +16,17 @@
 (setq native-comp-async-query-on-exit t)
 (setq package-native-compile t)
 
-(setq gc-cons-threshold (* 128 1024 1024))
-(run-with-idle-timer 30 t 'garbage-collect)
+(setq gc-cons-threshold (* 16 1024 1024))
+(setq gc-cons-percentage 0.1)
+(run-with-idle-timer 5 t #'garbage-collect)
 (setq garbage-collection-messages nil)
 
-(setq read-process-output-max (* 4 1024 1024))
+(when (and (eq system-type 'gnu/linux)
+           (file-readable-p "/proc/sys/fs/pipe-max-size"))
+  (setq read-process-output-max
+        (with-temp-buffer
+          (insert-file-contents "/proc/sys/fs/pipe-max-size")
+          (string-to-number (buffer-string)))))
 
 (setq inhibit-compacting-font-caches t)
 
