@@ -2069,6 +2069,12 @@ https://robert.kra.hn/posts/rust-emacs-setup/
   (reftex-plug-into-AUCTeX t)
 
   :config
+  (add-to-list 'TeX-command-list
+               '("LatexMk (force)"
+                 "latexmk -g %(latexmk-out) %(file-line-error) %(output-dir) %`%(extraopts) %S%(mode)%' %t"
+                 TeX-run-TeX nil (LaTeX-mode docTeX-mode)
+                 :help "Force a LaTeXMk rebuild"))
+
   ;; Keep TeX scripts visually inline; terminals do not benefit from scaled script faces.
   ;; (set-face-attribute 'font-latex-math-face nil :foreground "pale violet red")
   (set-face-attribute 'font-latex-subscript-face nil :height 'unspecified)
