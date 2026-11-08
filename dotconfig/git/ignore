@@ -6,6 +6,11 @@ AGENTS.md
 .envrc
 .envrc.local
 
+# Build directories
+build/
+build-*/
+cmake-build-*/
+
 # C/C++
 compile_commands.json
 CMakeUserPresets.json

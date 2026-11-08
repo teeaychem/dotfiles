@@ -10,7 +10,7 @@ $xelatex = 'xelatex -interaction=nonstopmode -shell-escape -synctex=1 -file-line
 
 $pdflatex = 'pdflatex -interaction=nonstopmode -shell-escape -synctex=1 -file-line-error %O %S';
 
-$out_dir = 'build';
+$out_dir = 'build-tex';
 $aux_dir = $out_dir;
 $out2_dir = '.';
 
