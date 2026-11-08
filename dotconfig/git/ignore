@@ -20,6 +20,19 @@ CMakeUserPresets.json
 .lit_test_times.txt
 tablegen_compile_commands.yml
 
+# TeX
+*.aux
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.run.xml
+*.synctex*
+*.toc
+*.xdv
+
 # macOS
 .DS_Store
 ._*
