@@ -2927,6 +2927,7 @@ Do not implicitly sync when starting Eglot."
   (add-to-list 'eglot-server-programs '(latex-mode . ("texlab")))
   (add-to-list 'eglot-server-programs '(typst-ts-mode . ("tinymist")))
   (add-to-list 'eglot-server-programs '((cmake-ts-mode) . ("neocmakelsp" "stdio")))
+  (add-to-list 'eglot-server-programs '((markdown-mode gfm-mode markdown-ts-mode) . ("marksman" "server")))
   (add-to-list 'eglot-server-programs '((nix-mode nix-ts-mode) . ("nil")))
   (add-to-list 'eglot-server-programs '((python-base-mode :language-id "python") . my/eglot-ty))
   (add-to-list 'eglot-server-programs '(rust-ts-mode . ("rust-analyzer"
