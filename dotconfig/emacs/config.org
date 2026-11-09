@@ -2049,7 +2049,6 @@ https://robert.kra.hn/posts/rust-emacs-setup/
   :elpaca (auctex :repo "git://git.git.savannah.gnu.org/auctex.git" :branch "main" :depth 1 :files (:defaults (:exclude "*.xpm")))
 
   :custom
-  (TeX-electric-math (cons "\\(" "\\)"))
   (TeX-electric-sub-and-superscript t)
   (TeX-engine 'luatex)
   (TeX-master 'dwim)
