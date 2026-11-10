@@ -35,6 +35,9 @@ in
     # Editing
     EDITOR = "nvim";
 
+    # Eternal Terminal
+    ET_NO_TELEMETRY = "1";
+
     # Forth
     GFORTHHIST = "${config.xdg.stateHome}/gforth/history";
 

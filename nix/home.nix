@@ -76,6 +76,7 @@ let
     pkgs.nil
     pkgs.taplo
     pkgs.texlab
+    pkgs.yaml-language-server
   ];
 
   lintingPackages = [

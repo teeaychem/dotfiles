@@ -334,9 +334,7 @@ fill space after the elements.  Do not modify FORMAT or ELEMENTS."
   (global-font-lock-mode 1)
   (global-hi-lock-mode 1)
 
-  (setq-default mode-line-format
-                (my/mode-line-with-tail (default-value 'mode-line-format)
-                                        my/mode-line-tail-elements))
+  (setq-default mode-line-format (my/mode-line-with-tail (default-value 'mode-line-format) my/mode-line-tail-elements))
 
   :bind (:prefix-map format-prefix-map
          :prefix "C-c f")
@@ -2088,8 +2086,7 @@ https://robert.kra.hn/posts/rust-emacs-setup/
   (LaTeX-mode . electric-pair-mode)
   (LaTeX-mode . LaTeX-math-mode)
   (LaTeX-mode . reftex-mode)
-  (LaTeX-mode . TeX-source-correlate-mode)
-  (LaTeX-mode . flyspell-mode))
+  (LaTeX-mode . TeX-source-correlate-mode))
 #+end_src
 
 - use Skim as default pdf viewer
@@ -2939,6 +2936,7 @@ Do not implicitly sync when starting Eglot."
   (add-to-list 'eglot-server-programs '((cmake-ts-mode) . ("neocmakelsp" "stdio")))
   (add-to-list 'eglot-server-programs '((markdown-mode gfm-mode markdown-ts-mode) . ("marksman" "server")))
   (add-to-list 'eglot-server-programs '((nix-mode nix-ts-mode) . ("nil")))
+  (add-to-list 'eglot-server-programs '((yaml-mode yaml-ts-mode) . ("yaml-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '((python-base-mode :language-id "python") . my/eglot-ty))
   (add-to-list 'eglot-server-programs '(rust-ts-mode . ("rust-analyzer"
                                                         :initializationOptions (:check (:command "clippy")))))
