@@ -110,6 +110,7 @@ let
   ];
 
   workspacePackages = [
+    pkgs.shpool
     pkgs.tmux
     pkgs.zellij
   ];

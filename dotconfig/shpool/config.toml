@@ -1,0 +1,4 @@
+# Reserve Ctrl-t for detaching, leaving Ctrl-Space available to applications.
+[[keybinding]]
+binding = "Ctrl-t"
+action = "detach"

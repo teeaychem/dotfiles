@@ -19,6 +19,9 @@ font-size = 14
 keybind = global:opt+super+space=toggle_quick_terminal
 keybind = opt+shift+super+p=toggle_command_palette
 
+# Keep shpool's detach chord identical with and without KKP.
+keybind = ctrl+t=text:\x14
+
 keybind = super+0=reset_font_size
 keybind = super++=increase_font_size:1
 keybind = super+-=decrease_font_size:1
