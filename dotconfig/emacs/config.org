@@ -1862,6 +1862,15 @@ Keep existing cursors and avoid duplicate positions."
   (setq magit-display-buffer-function #'my/magit-display-buffer))
 #+end_src
 
+** forge
+
+#+begin_src emacs-lisp
+(use-package forge
+  :elpaca t
+  :after magit
+  :demand t)
+#+end_src
+
 ** difftastic
 
 #+begin_src emacs-lisp
