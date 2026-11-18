@@ -995,6 +995,10 @@ Preserve point and match data, and retain Isearch's visibility filtering."
                      (cleanup))))))
           ((error quit) (cleanup) (signal (car err) (cdr err)))))))
 
+  ;; Select manually with C-u M-x apheleia-format-buffer.
+  (setf (alist-get 'snapper-fmt apheleia-formatters)
+        '("snapper-fmt" "--stdin-filepath" filepath))
+
   (setf (alist-get 'my-ruff apheleia-formatters) '("ruff" "format" "--silent" "--line-length" "320" "--stdin-filename" filepath "-"))
   (setf (alist-get 'python-mode apheleia-mode-alist) '(ruff-isort my-ruff))
   (setf (alist-get 'python-ts-mode apheleia-mode-alist) '(ruff-isort my-ruff))
@@ -1583,7 +1587,7 @@ With a prefix argument, choose the docsets instead."
          ("l" . mc/edit-lines)
          :exit
          ("e" . mc/mark-more-like-this-extended)
-         ("p" . my/mc-mark-pair))
+         ("P" . my/mc-mark-pair))
 
   :bind (("C-S-." . mc/mark-next-like-this)
          ("C-S-," . mc/mark-previous-like-this)
@@ -2794,8 +2798,7 @@ An explicit terminal avoids stale `tty' parameters on emacsclient frames."
   (completion-styles '(orderless basic))
   (completion-category-overrides
    '((file (styles basic partial-completion))))
-  (completion-category-defaults nil)
-  (completion-category-overrides nil))
+  (completion-category-defaults nil))
 #+end_src
 
 ** vertico
