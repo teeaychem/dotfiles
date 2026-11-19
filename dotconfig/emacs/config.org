@@ -1222,10 +1222,7 @@ Preserve point and match data, and retain Isearch's visibility filtering."
 
   :bind (:map goto-prefix-map
               ("h" . gumshoe-backtrack)
-              ("M" . gumshoe-drop-marker))
-
-  :config
-  (global-gumshoe-mode 1))
+              ("M" . gumshoe-drop-marker)))
 
 (use-package activities-gumshoe
   :elpaca nil
@@ -1803,7 +1800,6 @@ Keep existing cursors and avoid duplicate positions."
   (magit-diff-paint-whitespace nil)
   (magit-diff-refine-hunk nil)
   (magit-log-arguments '("--graph" "--decorate" "--color"))
-  (magit-log-section-commit-count 30)
   (magit-refresh-status-buffer nil)
   (magit-save-repository-buffers nil)
   ;; (magit-commit-show-diff nil)
@@ -1858,10 +1854,6 @@ Keep existing cursors and avoid duplicate positions."
           (my/magit-diffstat-rewrite-counts counts)))))
 
   (advice-add 'magit-diff-wash-diffstat :around #'my/magit-diffstat-explicit-counts)
-
-  (setf (alist-get 'recent magit-section-initial-visibility-alist) 'show)
-  (magit-add-section-hook 'magit-status-sections-hook #'magit-insert-unpushed-to-upstream #'magit-insert-unpushed-to-upstream-or-recent 'replace)
-  (magit-add-section-hook 'magit-status-sections-hook #'magit-insert-recent-commits #'magit-insert-unpushed-to-upstream t)
 
   (setq magit-display-buffer-function #'my/magit-display-buffer))
 #+end_src
