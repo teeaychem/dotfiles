@@ -1173,6 +1173,7 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   :hook (elpaca-after-init . envrc-global-mode)
 
   :custom
+  (envrc-async t)
   (envrc-show-summary-in-minibuffer nil))
 #+end_src
 
@@ -1337,6 +1338,7 @@ With a prefix argument, choose the docsets instead."
   :custom
   (indent-bars-no-stipple-char ?│)
   (indent-bars-starting-column 0)
+  (indent-bars-display-on-blank-lines nil)
   (indent-bars-color '(highlight :face-bg default :default "#ffffff"))
   (indent-bars-color-by-depth nil)
   (indent-bars-highlight-current-depth '(:face default :color "#ffaa00"))
@@ -1881,6 +1883,20 @@ Keep existing cursors and avoid duplicate positions."
 
   :config
   (difftastic-bindings-mode 1))
+#+end_src
+
+** diff-review
+
+#+begin_src emacs-lisp
+(use-package diff-review
+  :elpaca (diff-review :type git :host github :repo "xiaoxinghu/diff-review"
+                       :files ("diff-review.el" "diff-review-magit.el"))
+  :commands (diff-review-branch diff-review-find-file diff-review-magit-commits)
+
+  :init
+  (with-eval-after-load 'magit
+    (transient-append-suffix 'magit-diff 'magit-stash-show
+      '("v" "Review" diff-review-magit-commits))))
 #+end_src
 
 ** magit-delta
