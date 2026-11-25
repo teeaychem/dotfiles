@@ -188,9 +188,9 @@ Parts from http://pragmaticemacs.com/emacs/auto-save-and-backup-every-save/
   (dolist (buffer (buffer-list))
     (with-current-buffer buffer
       (when (and buffer-file-name
-                 (file-exists-p buffer-file-name)
                  (not (file-remote-p buffer-file-name))
                  (not (buffer-modified-p))
+                 (file-exists-p buffer-file-name)
                  (not (verify-visited-file-modtime buffer)))
         (revert-buffer 'ignore-auto 'dont-ask 'preserve-modes)))))
 
@@ -290,6 +290,10 @@ Parts from http://pragmaticemacs.com/emacs/auto-save-and-backup-every-save/
   (defvar my/eldoc-window-side 'right
     "Side on which to display the Eldoc documentation window. Supported values are `bottom' and `right'.")
 
+  (defun my/eldoc-doc-buffer-p (buffer _action)
+    "Return non-nil when BUFFER is the live Eldoc documentation buffer."
+    (and (buffer-live-p eldoc--doc-buffer) (eq (get-buffer buffer) eldoc--doc-buffer)))
+
   (defun my/eldoc-display-buffer (buffer alist)
     "Display Eldoc BUFFER in the configured side window."
     (pcase-let ((`(,dimension . ,size)
@@ -318,14 +322,15 @@ Parts from http://pragmaticemacs.com/emacs/auto-save-and-backup-every-save/
     "Toggle the Eldoc window between the bottom and right side."
     (interactive)
     (setq my/eldoc-window-side (if (eq my/eldoc-window-side 'bottom) 'right 'bottom))
-    (when-let* ((buffer (get-buffer "*eldoc*"))
+    (when-let* ((buffer eldoc--doc-buffer)
+                ((buffer-live-p buffer))
                 (window (get-buffer-window buffer t)))
       (delete-window window)
       (display-buffer buffer))
     (message "Eldoc window: %s" my/eldoc-window-side))
 
   :init
-  (add-to-list 'display-buffer-alist '("\\*eldoc\\*" my/eldoc-display-buffer))
+  (add-to-list 'display-buffer-alist '(my/eldoc-doc-buffer-p my/eldoc-display-buffer))
 
   :config
   (global-eldoc-mode 1)
@@ -917,8 +922,6 @@ Preserve point and match data, and retain Isearch's visibility filtering."
             (list "--config" (expand-file-name ".gersemirc" root))) "-"))
   (setf (alist-get 'cmake-ts-mode apheleia-mode-alist) '(gersemi))
 
-  (push '(taplo . ("taplo" "format")) apheleia-formatters)
-  (setf (alist-get 'toml-ts-mode apheleia-mode-alist) '(taplo))
   (setf (alist-get 'tablegen-mode apheleia-mode-alist) '(clang-format))
   (setf (alist-get 'llvm-tools-mlir-opt apheleia-formatters) '(llvm-tools-mlir-opt-bin))
   (setf (alist-get 'mlir-mode apheleia-mode-alist) '(llvm-tools-mlir-opt))
@@ -1518,7 +1521,7 @@ Keep existing cursors and avoid duplicate positions."
   :elpaca t
 
   :bind (:map search-prefix-map
-              ("l" . rg-list-searches)
+              ("R" . rg-list-searches)
               ("m" . rg-menu))
 
   :config
@@ -1659,18 +1662,18 @@ Keep existing cursors and avoid duplicate positions."
   :elpaca t
 
   :bind (:prefix-map magit-prefix-map
-         :prefix "C-c v"
-         ("s" . magit-status)
-         ("g" . magit-status)
-         ("S" . magit-status-here)
-         ("b" . magit-blame)
-         ("l" . magit-log)
-         ("h" . magit-log-buffer-file)
-         ("H" . magit-log-trace-definition)
-         ("f" . magit-file-dispatch)
-         ("d" . magit-diff)
-         ("u" . my/magit-diff-branch)
-         ("r" . magit-refresh))
+                     :prefix "C-c v"
+                     ("s" . magit-status)
+                     ("g" . magit-status)
+                     ("S" . magit-status-here)
+                     ("b" . magit-blame)
+                     ("l" . magit-log)
+                     ("h" . magit-log-buffer-file)
+                     ("H" . magit-log-trace-definition)
+                     ("f" . magit-file-dispatch)
+                     ("d" . magit-diff)
+                     ("u" . my/magit-diff-branch)
+                     ("r" . magit-refresh))
 
   :custom
   (magit-branch-direct-configure nil)
@@ -1701,37 +1704,45 @@ Keep existing cursors and avoid duplicate positions."
            (window-width . 0.33)))
       (magit-display-buffer-traditional buffer)))
 
-  (defun my/magit-diffstat-counts ()
-    "Return addition and deletion counts from the numstat at point."
-    (save-excursion
-      (cl-loop while (looking-at "^\\([-0-9]+\\)\t\\([-0-9]+\\)\t")
-               collect (cons (match-string 1) (match-string 2))
-               do (forward-line 1))))
+  (defun my/magit-diffstat-path (path)
+    "Decode the numstat destination PATH as Magit does for file sections."
+    (magit-decode-git-path
+     (cond ((string-match "{.* => \\(.*\\)}" path)
+            (replace-match (match-string 1 path) t t path))
+           ((string-match " => " path) (substring path (match-end 0)))
+           (t path))))
 
-  (defun my/magit-diffstat-rewrite-counts (counts)
-    "Write COUNTS into rendered diffstat rows in the accessible region."
-    (save-excursion
-      (goto-char (point-min))
-      (dolist (count counts)
-        (when (re-search-forward magit-diff-statline-re nil t)
-          (pcase-let ((`(,added . ,removed) count))
-            ;; Keep Magit's normal representation for binary files.
-            (unless (or (equal added "-") (equal removed "-"))
-              (delete-region (match-beginning 2) (line-end-position))
-              (insert
-               " | "
-               (propertize (format "+%3s" added) 'font-lock-face 'magit-diffstat-added)
-               " "
-               (propertize (format "-%3s" removed) 'font-lock-face 'magit-diffstat-removed))))))))
+  (defun my/magit-diffstat-format-file (counts width)
+    "Show the current file section's COUNTS in two columns of WIDTH."
+    (when-let* ((section magit-insert-section--current)
+                ((magit-section-match [file diffstat] section))
+                (pair (gethash (oref section value) counts)))
+      (save-excursion
+        (forward-line -1)
+        (when (looking-at magit-diff-statline-re)
+          (goto-char (match-beginning 2))
+          (search-forward "|" (line-end-position))
+          (delete-region (point) (line-end-position))
+          (insert " " (propertize (string-pad (car pair) width nil t) 'font-lock-face 'magit-diffstat-added)
+                  " " (propertize (string-pad (cdr pair) width nil t) 'font-lock-face 'magit-diffstat-removed))))))
 
   (defun my/magit-diffstat-explicit-counts (original &rest args)
-    "Display exact addition and deletion counts in Magit diffstats."
-    (let ((counts (my/magit-diffstat-counts))
-          (beg (point)))
-      (prog1 (apply original args)
-        (save-restriction
-          (narrow-to-region beg (point))
-          (my/magit-diffstat-rewrite-counts counts)))))
+    "Show exact additions and deletions from Git's numstat in Magit diffstats."
+    (let ((counts (make-hash-table :test #'equal))
+          (width 1))
+      (save-excursion
+        (while (looking-at "^\\([0-9]+\\|-\\)\t\\([0-9]+\\|-\\)\t\\(.+\\)$")
+          (let* ((added (match-string-no-properties 1))
+                 (removed (match-string-no-properties 2))
+                 (path (my/magit-diffstat-path (match-string-no-properties 3)))
+                 ;; Leave binary and ambiguous file sections as Magit rendered them.
+                 (pair (and (eq (gethash path counts 'absent) 'absent) (not (equal added "-")) (not (equal removed "-")) (cons added removed))))
+            (puthash path pair counts)
+            (setq width (max width (length added) (length removed))))
+          (forward-line 1)))
+      ;; Format each row before Magit finalizes its section and navigation properties.
+      (let ((magit-insert-section-hook (cons (lambda () (my/magit-diffstat-format-file counts width)) magit-insert-section-hook)))
+        (apply original args))))
 
   (advice-add 'magit-diff-wash-diffstat :around #'my/magit-diffstat-explicit-counts)
 
@@ -2083,22 +2094,23 @@ https://robert.kra.hn/posts/rust-emacs-setup/
 
   :init
   (defun my/rust-set-edition ()
-    "Set `rust-edition' from the current crate's Cargo metadata."
-    ;; https://github.com/radian-software/apheleia/issues/278
-    (when-let*
-        ((cratedir (locate-dominating-file default-directory "Cargo.toml"))
-         (manifest-path (expand-file-name "Cargo.toml" cratedir))
-         (env process-environment)
-         (path exec-path))
-      (setq-local rust-edition
-                  (with-temp-buffer
-                    (setq-local process-environment env)
-                    (setq-local exec-path path)
-                    (let ((retcode (process-file "cargo" nil (list (current-buffer) nil) nil "metadata" "--format-version" "1" "--no-deps" "--frozen")))
-                      (when (/= retcode 0) (error "Cargo metadata --format-version 1 returned %s: %s" retcode (buffer-string)))
-                      (goto-char 0)
-                      (let ((metadata (json-parse-buffer :object-type 'alist :array-type 'list)))
-                        (cdr (assq 'edition (--first (string= (cdr (assq 'manifest_path it)) manifest-path) (cdr (assq 'packages metadata)))))))))))
+    "Set buffer-local `rust-edition' from Cargo metadata when available."
+    (when-let* ((root (locate-dominating-file default-directory "Cargo.toml")))
+      (let ((manifest (file-local-name (expand-file-name "Cargo.toml" root)))
+            (env process-environment)
+            (path exec-path))
+        (setq-local rust-edition
+                    (condition-case err
+                        (with-temp-buffer
+                          (setq-local process-environment env)
+                          (setq-local exec-path path)
+                          (let ((status (process-file "cargo" nil (list t nil) nil "metadata" "--format-version" "1" "--no-deps" "--frozen")))
+                            (unless (equal status 0) (error "cargo metadata exited with %s" status)))
+                          (goto-char (point-min))
+                          (let* ((metadata (json-parse-buffer :object-type 'alist :array-type 'list))
+                                 (package (seq-find (lambda (pkg) (equal (alist-get 'manifest_path pkg) manifest)) (alist-get 'packages metadata))))
+                            (alist-get 'edition package)))
+                      (error (message "Could not determine Rust edition for %s: %s" manifest (error-message-string err)) nil))))))
 
   :hook
   (rust-ts-mode . my/rust-set-edition))
@@ -2181,8 +2193,6 @@ https://robert.kra.hn/posts/rust-emacs-setup/
   (org-adapt-indentation nil) ;; prevent demoting heading also shifting text inside sections
   (org-catch-invisible-edits 'show-and-error) ;; if editing in an invisible region, complain.
 
-  (org-default-notes-file (expand-file-name "org_capture.org" org-directory))
-
   (org-hide-emphasis-markers nil)
 
   (org-pretty-entities t) ;; try to draw utf8 characters
@@ -2198,7 +2208,7 @@ https://robert.kra.hn/posts/rust-emacs-setup/
 
   (org-startup-truncated nil)  ;; wrap lines on startup
 
-  (org-tag-column 0)  ;; don't align tags
+  (org-tags-column 0)  ;; don't align tags
 
   (org-fontify-done-headline t)
   (org-fontify-whole-heading-line t)
