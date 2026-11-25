@@ -1,0 +1,29 @@
+#!/usr/bin/env fish
+
+if not set -q argv[1]
+    echo 'Usage: ocr-pdf FILE.pdf [FILE.pdf ...]' >&2
+    exit 2
+end
+
+set -l result 0
+
+for input in $argv
+    if not string match -riq '\.pdf$' -- "$input"
+        echo "Expected a PDF: $input" >&2
+        set result 1
+        continue
+    end
+
+    set -l output (string replace -ri -- '\.pdf$' '-ocr.pdf' "$input")
+
+    if test -e "$output"
+        echo "Skipping existing output: $output" >&2
+        continue
+    end
+
+    ocrmypdf --redo-ocr --output-type pdfa \
+        -- "$input" "$output"
+    or set result 1
+end
+
+exit $result
