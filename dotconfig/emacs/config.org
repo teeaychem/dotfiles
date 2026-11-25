@@ -2148,6 +2148,26 @@ https://robert.kra.hn/posts/rust-emacs-setup/
   (markdown-ts-mode-install-parsers nil))
 #+end_src
 
+** obsidian
+
+#+begin_src emacs-lisp
+(use-package obsidian
+  :elpaca t
+  :demand t
+  :if (file-directory-p (expand-file-name "~/obsidian/main"))
+
+  :custom
+  (obsidian-directory "~/obsidian/main")
+  (markdown-enable-wiki-links t)
+
+  :bind (:map obsidian-mode-map
+              ("C-c C-o" . obsidian-follow-link-at-point)
+              ("C-c C-b" . obsidian-backlink-jump))
+
+  :config
+  (global-obsidian-mode 1))
+#+end_src
+
 ** toml
 
 #+begin_src emacs-lisp
