@@ -1,5 +1,5 @@
 fpath=("${XDG_CONFIG_HOME}/zsh/functions" $fpath)
-autoload -Uz fix-ssh-agent venv-activate reload-home-manager
+autoload -Uz fix-ssh-agent venv-activate
 
 export HISTFILE="$ZDOTDIR/.zhistory" # History filepath
 export HISTSIZE=10000                # Maximum events for internal history
@@ -34,8 +34,6 @@ case "$OSTYPE" in
     echo "No configuration for: $OSTYPE"
     ;;
 esac
-
-source "$ZDOTDIR/aliases.zsh"
 
 if [[ -f ${XDG_CONFIG_HOME}/zsh/local.zsh ]]; then
     source ${XDG_CONFIG_HOME}/zsh/local.zsh

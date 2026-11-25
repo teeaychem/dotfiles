@@ -1,7 +1,7 @@
 # tap "kgarner7/feishin"
 # cask "feishin"
 
-brew "llvm" # lldb-dap; keg-only, resolved by ~/.local/bin/lldb-dap
+brew "llvm" # lldb-dap; keg-only, resolved by scripts/common/lldb-dap
 brew "navidrome"
 brew "pass"
 brew "qemu"

@@ -15,6 +15,8 @@ for linking behavior and configuration options.
 
 ## fish
 
+Fish loads its environment and abbreviations from `dotconfig/fish/environment.fish` and `dotconfig/fish/aliases.fish`. After switching once to install the checkout links, start a new Fish session to pick up edits.
+
 ```sh
 fish_plugins_sync
 ```
@@ -25,14 +27,16 @@ ssh -t HOST '/home/linuxbrew/.linuxbrew/bin/fish -l'
 
 ## scripts
 
-Scripts from `scripts/common/` and any scripts in `scripts/<platform>/` are installed into `~/.local/bin/`.
+The shell PATH includes `scripts/<platform>/` (darwin or linux), then `scripts/common/`, directly from the checkout. After switching once to apply this PATH, start a new shell. New executable scripts are available immediately.
 
 ## packages
 
-```sh
-brew bundle --file ~/dotfiles/brew/Brewfile.core
+Run from the checkout root.
 
-# brew bundle --file ~/dotfiles/brew/Brewfile
+```sh
+brew bundle --file ./brew/Brewfile.core
+
+# brew bundle --file ./brew/Brewfile
 ```
 
 ```sh
@@ -42,7 +46,7 @@ brew bundle --file ~/dotfiles/brew/Brewfile.core
 ## debugging tools
 
 The package lists provide GDB and an LLVM LLDB adapter.
-`~/.local/bin/lldb-dap` resolves Homebrew's keg-only LLVM installation and Ubuntu's versioned adapter names.
+`scripts/common/lldb-dap` resolves Homebrew's keg-only LLVM installation and Ubuntu's versioned adapter names.
 
 Pet uses the Python interpreter selected for the project, so install debugpy in that environment.
 For a uv project:

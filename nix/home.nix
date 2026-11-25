@@ -7,7 +7,6 @@
 }:
 let
   cfg = config.dotfiles;
-  platform = pkgs.stdenv.hostPlatform.parsed.kernel.name;
 
   /*nixfmt:disable*/
   configLinks = map (source: linkFiles {
@@ -26,18 +25,6 @@ let
     "homedir"
     "dotconfig/zsh/.homedir/.zshenv"
   ];
-  /*nixfmt:enable*/
-
-  /*nixfmt:disable*/
-  scriptLinks = map (source: linkFiles {
-    inherit source;
-    directory = "${config.home.homeDirectory}/.local/bin";
-  }) (
-    [ "scripts/common" ]
-    ++ lib.optional
-      (builtins.pathExists (/. + "${cfg.checkout}/scripts/${platform}"))
-      "scripts/${platform}"
-  );
   /*nixfmt:enable*/
 
   dataPackages = [
@@ -117,18 +104,9 @@ let
 
 in
 {
-  imports = [
-    ./shell-environment.nix
-    ./reload-home-manager.nix
-    (import ./aliases.nix {
-      files = [ ../dotconfig/shell/aliases.toml ];
-    })
-  ];
-
   options.dotfiles = {
     checkout = lib.mkOption {
       type = lib.types.str;
-      default = "${config.home.homeDirectory}/dotfiles";
       description = "Absolute path to the writable dotfiles checkout.";
     };
   };
@@ -159,7 +137,7 @@ in
     xdg.enable = true;
 
     # Keep these application configs in their native formats.
-    home.file = lib.mergeAttrsList (homeLinks ++ scriptLinks);
+    home.file = lib.mergeAttrsList homeLinks;
 
     xdg.configFile = lib.mergeAttrsList configLinks;
   };
