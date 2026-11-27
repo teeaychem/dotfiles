@@ -1,5 +1,5 @@
 {
-  config,
+  checkout,
   lib,
   pkgs,
 }:
@@ -14,7 +14,7 @@ let
     in
     pkgs.nix-gitignore.gitignoreFilter rules root;
 
-  checkoutRoot = /. + config.dotfiles.checkout;
+  checkoutRoot = /. + checkout;
 
   # Combine ignore rules from the checkout root through root.
   # A directory's rules cannot override exclusions imposed by its ancestors.
@@ -45,17 +45,14 @@ in
   directory, # Absolute destination directory.
 }:
 let
-  sourcePath = /. + "${config.dotfiles.checkout}/${source}";
+  sourcePath = /. + "${checkout}/${source}";
   isDirectory = lib.pathIsDirectory sourcePath;
   files = if isDirectory then filesFor sourcePath else [ sourcePath ];
   # Strip the source root for directories, or the parent path for single files.
   sourcePrefix = "${if isDirectory then toString sourcePath else builtins.dirOf (toString sourcePath)}/";
 in
-lib.listToAttrs (
-  map (file: {
-    # Absolute keys are accepted by both home.file and xdg.configFile.
-    name = "${directory}/${lib.removePrefix sourcePrefix (toString file)}";
-    # Keep links editable and allow modules to override their sources.
-    value.source = lib.mkDefault (config.lib.file.mkOutOfStoreSymlink (toString file));
-  }) files
-)
+map (file: {
+  type = "symlink";
+  source = toString file;
+  target = "${directory}/${lib.removePrefix sourcePrefix (toString file)}";
+}) files

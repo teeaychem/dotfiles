@@ -1,40 +1,37 @@
-# Home Manager
+# Standalone Hjem
 
-Run from the checkout root with Nix installed.
-The managed `nix/nix.conf` enables `nix-command` and `flakes`.
-Until it is linked, bootstrap with:
-
-```sh
-nix --extra-experimental-features 'nix-command flakes' run .#home-manager -- switch --flake .#portable --impure
-```
-
-Select the configuration explicitly:
+Run from the writable checkout root. The manifest reads the live checkout from
+`$PWD`, targets `$HOME` and `$XDG_CONFIG_HOME` (default `~/.config`), and requires
+`--impure`. For a fresh Nix installation, enable flakes in the environment
+so both the launcher and Hjem's own Nix invocations can use them:
 
 ```sh
-# Build without changing home links.
-nix run .#home-manager -- build --flake .#portable --impure
-
-# Apply the selected configuration.
-nix run .#home-manager -- switch --flake .#portable --impure
+export NIX_CONFIG="extra-experimental-features = nix-command flakes"
 ```
 
-Use `.#mbp` instead of `.#portable` to bootstrap the mbp configuration.
+Build to validate and record the selected manifest without installing home links.
+Switch `portable` to apply shared links and install the package profile.
+See the [root README](../readme.md) for the independent personal configuration.
 
-Configurations read `$USER`, `$HOME`, and `$PWD` for the user and checkout.
+```sh
+nix run .#hjem -- standalone build --flake . --flake-attr hjemConfigurations.portable --impure
+nix run .#hjem -- standalone switch --flake . --flake-attr hjemConfigurations.portable --impure
+nix run .#hjem -- standalone generations
+```
 
-## Local Nix settings
+Links point to individual files in the checkout. Editing an existing file takes
+effect immediately. Switch after adding, moving, or deleting files, or changing
+ignore rules. Discovery includes untracked files and respects nested ignore rules.
+Machine-specific Nix settings belong in `~/.config/nix/nix.local.conf`.
 
-Home Manager manages `~/.config/nix/nix.conf`.
-Optional machine-specific settings/overrides are supported via `nix.conf` containing `!include nix.local.conf` last.
-So, machine-specific may be written to `~/.config/nix/nix.local.conf`.
+Fish includes Hjem's active package profile in its search paths. For another
+shell, include `${XDG_STATE_HOME:-$HOME/.local/state}/hjem/standalone/current-profile/bin`
+in PATH.
 
-## Linking
+## Moving from Home Manager
 
-Existing file edits apply immediately.
-Run `switch` again after Nix or ignore-rule changes, or adding or removing managed files.
-Filewise discovery reads the live checkout, so new files need no `git add`.
-
-
-## TODO
-
-https://github.com/outfoxxed/impurity.nix
+Build the new configuration first. Before the first switch, release links owned
+by the previous Home Manager configuration. If Home Manager manages other
+configuration on this account, review that configuration before uninstalling it.
+Preserve unrelated files at conflicting paths. Keep a copy of the previous
+flake revision for recovery. After switching, start a new shell.

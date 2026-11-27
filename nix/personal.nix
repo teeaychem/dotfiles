@@ -1,7 +1,7 @@
-{ config, linkFiles, ... }:
+{ home, linkFiles }:
 {
-  home.file = linkFiles {
-    source = "personal";
-    directory = config.home.homeDirectory;
+  manifest = {
+    version = 3;
+    files = linkFiles { source = "personal"; directory = home; };
   };
 }

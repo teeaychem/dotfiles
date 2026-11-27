@@ -1,31 +1,6 @@
-{
-  config,
-  lib,
-  linkFiles,
-  pkgs,
-  ...
-}:
+{ pkgs, home, linkFiles }:
 let
-  cfg = config.dotfiles;
-
-  /*nixfmt:disable*/
-  configLinks = map (source: linkFiles {
-    inherit source;
-    directory = config.xdg.configHome;
-  }) [
-    "dotconfig"
-  ];
-  /*nixfmt:enable*/
-
-  /*nixfmt:disable*/
-  homeLinks = map (source: linkFiles {
-    inherit source;
-    directory = config.home.homeDirectory;
-  }) [
-    "homedir"
-    "dotconfig/zsh/.homedir/.zshenv"
-  ];
-  /*nixfmt:enable*/
+  xdg = builtins.getEnv "XDG_CONFIG_HOME";
 
   dataPackages = [
     pkgs.bitwise
@@ -101,44 +76,28 @@ let
     pkgs.tmux
     pkgs.zellij
   ];
-
 in
 {
-  options.dotfiles = {
-    checkout = lib.mkOption {
-      type = lib.types.str;
-      description = "Absolute path to the writable dotfiles checkout.";
-    };
+  manifest = {
+    version = 3;
+    files =
+      linkFiles { source = "dotconfig"; directory = if xdg == "" then "${home}/.config" else xdg; }
+      ++ linkFiles { source = "homedir"; directory = home; }
+      ++ linkFiles { source = "dotconfig/zsh/.homedir/.zshenv"; directory = home; };
   };
-
-  config = {
-    assertions = [
-      {
-        assertion = lib.hasPrefix "/" cfg.checkout && !(lib.hasPrefix "/nix/store/" cfg.checkout);
-        message = "dotfiles.checkout must point to an absolute, writable checkout path.";
-      }
-    ];
-
-    home.packages =
-      dataPackages
-      ++ diffPackages
-      ++ editingPackages
-      ++ formattingPackages
-      ++ gitPackages
-      ++ languageServerPackages
-      ++ lintingPackages
-      ++ monitoringPackages
-      ++ renderingPackages
-      ++ searchPackages
-      ++ shellPackages
-      ++ viewingPackages
-      ++ workspacePackages;
-
-    xdg.enable = true;
-
-    # Keep these application configs in their native formats.
-    home.file = lib.mergeAttrsList homeLinks;
-
-    xdg.configFile = lib.mergeAttrsList configLinks;
-  };
+  packages = map toString (
+    dataPackages
+    ++ diffPackages
+    ++ editingPackages
+    ++ formattingPackages
+    ++ gitPackages
+    ++ languageServerPackages
+    ++ lintingPackages
+    ++ monitoringPackages
+    ++ renderingPackages
+    ++ searchPackages
+    ++ shellPackages
+    ++ viewingPackages
+    ++ workspacePackages
+  );
 }

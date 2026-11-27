@@ -1,70 +1,41 @@
 {
-  description = "Dotfiles with Home Manager";
+  description = "Dotfiles with standalone Hjem";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    home-manager.url = "github:nix-community/home-manager";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    hjem.url = "github:feel-co/hjem";
+    hjem.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      home-manager,
-    }:
+    { nixpkgs, hjem, ... }:
     let
       systems = [
         "aarch64-darwin"
         "x86_64-linux"
         "aarch64-linux"
       ];
-
-      # Assemble a configuration with a shared compatibility baseline.
-      # Default to the running system; read user and checkout paths at evaluation.
-      mkHome =
-        {
-          system ? builtins.currentSystem,
-          stateVersion ? "26.05",
-          modules ? [ ],
-        }:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.${system};
-          modules = [
-            self.homeModules.default
-            {
-              home.username = builtins.getEnv "USER";
-              home.homeDirectory = builtins.getEnv "HOME";
-              home.stateVersion = stateVersion;
-              dotfiles.checkout = builtins.getEnv "PWD";
-            }
-          ]
-          ++ modules;
-        };
+      pkgs = nixpkgs.legacyPackages.${builtins.currentSystem};
+      checkout = builtins.getEnv "PWD";
+      home = builtins.getEnv "HOME";
+      inherit (nixpkgs) lib;
+      linkFiles = import ./nix/link-sources.nix { inherit checkout lib pkgs; };
     in
     {
-      homeModules.default = { config, lib, pkgs, ... }: {
-        imports = [ ./nix/home.nix ];
-        _module.args.linkFiles = import ./nix/link-sources.nix { inherit config lib pkgs; };
-      };
-
-      homeConfigurations = {
-        mbp = mkHome {
-          system = "aarch64-darwin";
-          modules = [ ./nix/personal.nix ];
+      hjemConfigurations =
+        assert lib.assertMsg (
+          lib.hasPrefix "/" checkout
+          && !lib.hasPrefix "/nix/store/" checkout
+          && builtins.pathExists (/. + checkout + "/nix/link-sources.nix")
+        ) "Run from the dotfiles checkout root with --impure.";
+        assert lib.assertMsg (lib.hasPrefix "/" home) "HOME must be an absolute path.";
+        {
+          portable = import ./nix/home.nix { inherit pkgs home linkFiles; };
+          personal = import ./nix/personal.nix { inherit home linkFiles; };
         };
 
-        # A generic entry.
-        portable = mkHome { };
-      };
-
-      apps = nixpkgs.lib.genAttrs systems (system: {
-
-        home-manager = {
-          # Expose home manager through `nix run .#home-manager`.
-          type = "app";
-          program = "${home-manager.packages.${system}.home-manager}/bin/home-manager";
-        };
+      packages = nixpkgs.lib.genAttrs systems (system: {
+        inherit (hjem.packages.${system}) hjem;
       });
     };
 }
