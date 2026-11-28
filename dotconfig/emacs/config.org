@@ -715,8 +715,53 @@ Preserve point and match data, and retain Isearch's visibility filtering."
 (use-package treesit
   :elpaca nil
 
+  :preface
+  (defvar my/treesit-base-sources
+    '((:source c-ts-mode :grammars (c cpp doxygen))
+      (:source cmake-ts-mode :grammars (cmake))
+      (:source js :grammars (javascript jsdoc))
+      (:source json-ts-mode :grammars (json))
+      (:source lua-ts-mode :grammars (lua))
+      (:source markdown-ts-mode :grammars (markdown markdown-inline))
+      (:source ("https://github.com/nix-community/tree-sitter-nix") :grammars (nix))
+      (:source python :grammars (python))
+      (:source rust-ts-mode :grammars (rust))
+      (:source sh-script :grammars (bash zsh))
+      (:source toml-ts-mode :grammars (toml))
+      (:source ("https://github.com/uben0/tree-sitter-typst" "master" "src") :grammars (typst))
+      (:source yaml-ts-mode :grammars (yaml)))
+    "Baseline entries with :source library symbols or recipes and :grammars lists.")
+
+  (defun my/treesit-update-grammars ()
+    "Install baseline grammars and rebuild available registered grammars.
+Restart Emacs afterwards to load the rebuilt grammars."
+    (interactive)
+    (require 'treesit)
+    (let (languages)
+      (dolist (entry my/treesit-base-sources)
+        (let ((source (plist-get entry :source))
+              (grammars (plist-get entry :grammars)))
+          (cond
+           ((symbolp source)
+            (require source))
+           ((stringp (car-safe source)) ; basic url check
+            (dolist (grammar grammars) (setf (alist-get grammar treesit-language-source-alist) source))))
+          (setq languages (append grammars languages))))
+      (dolist (recipe treesit-language-source-alist)
+        (when (treesit-language-available-p (car recipe))
+          (push (car recipe) languages)))
+      (dolist (language (delete-dups languages))
+        (treesit-install-language-grammar language))))
+
+  :init
+  (dolist (entry my/treesit-base-sources)
+    (let ((source (plist-get entry :source)))
+      (unless (symbolp source)
+        (dolist (grammar (plist-get entry :grammars))
+          (setf (alist-get grammar treesit-language-source-alist) source)))))
+
   :custom
-  (treesit-auto-install-grammar t)
+  (treesit-auto-install-grammar 'ask)
   (treesit-enabled-modes t)
   (treesit-font-lock-level 4))
 #+end_src
@@ -2032,11 +2077,7 @@ https://github.com/llvm/llvm-project.git
 #+begin_src emacs-lisp
 (use-package nix-ts-mode
   :elpaca (:host github :repo "nix-community/nix-ts-mode")
-  :mode ("\\.nix\\'" . nix-ts-mode)
-
-  :init
-  (add-to-list 'treesit-language-source-alist
-               '(nix "https://github.com/nix-community/tree-sitter-nix")))
+  :mode ("\\.nix\\'" . nix-ts-mode))
 #+end_src
 
 ** python
@@ -2183,11 +2224,7 @@ https://robert.kra.hn/posts/rust-emacs-setup/
 #+begin_src emacs-lisp
 (use-package typst-ts-mode
   :elpaca (:repo "https://codeberg.org/meow_king/typst-ts-mode.git")
-  :mode ("\\.typ\\'" . typst-ts-mode)
-
-  :init
-  (add-to-list 'treesit-language-source-alist
-               '(typst "https://github.com/uben0/tree-sitter-typst" "master" "src")))
+  :mode ("\\.typ\\'" . typst-ts-mode))
 #+end_src
 
 ** yaml
@@ -2885,49 +2922,6 @@ maybe: https://github.com/casouri/eldoc-box
 (use-package consult-eglot
   :elpaca t
   :defer t)
-#+end_src
-
-
-* tree sitter
-
-** treesit-auto
-
-(treesit-library-abi-version)
-
-https://github.com/renzmann/treesit-auto
-
-#+begin_src emacs-lisp
-(use-package treesit-auto
-  :elpaca t
-
-  :preface
-  (defun my/treesit-update-grammars ()
-    "Rebuild all grammars in `treesit-language-source-alist'.
-Restart Emacs afterwards to load the rebuilt grammars."
-    (interactive)
-    (require 'treesit)
-    (dolist (recipe treesit-language-source-alist)
-      (treesit-install-language-grammar (car recipe))))
-
-  :custom
-  (treesit-auto-install 'prompt)
-  (treesit-auto-langs '(bash
-                        c
-                        cpp
-                        cmake
-                        javascript
-                        json
-                        lua
-                        markdown
-                        nix
-                        python
-                        rust
-                        toml
-                        typst
-                        yaml))
-
-  :config
-  (treesit-auto-add-to-auto-mode-alist))
 #+end_src
 
 
