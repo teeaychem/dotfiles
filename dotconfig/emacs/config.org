@@ -126,7 +126,6 @@ Parts from http://pragmaticemacs.com/emacs/auto-save-and-backup-every-save/
 (use-package emacs
   :init
   ;; Redisplay optimizations from doom-start.el.
-  (setq-default bidi-display-reordering 'left-to-right)
   (setq-default bidi-paragraph-direction 'left-to-right)
   (setq bidi-inhibit-bpa t)
 
@@ -566,19 +565,14 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   (recentf-auto-cleanup 300) ;; Removes duplicates, excluded paths, and files that no longer exist.
   (recentf-show-messages nil)
   (recentf-max-saved-items 200)
-  (recentf-exclude `(,(regexp-quote (expand-file-name package-user-dir))
+  (recentf-exclude `(,(concat "\\`" (regexp-quote (file-name-as-directory (expand-file-name package-user-dir))))
                      ":" ;; tramp
-                     ".cache"
-                     "bookmarks"
-                     "cache"
-                     "recentf"
-                     "undo-tree-hist"
-                     "url"
-                     "COMMIT_EDITMSG\\'"))
+                     "/\\(?:\\.cache\\|cache\\|undo-tree-hist\\|url\\)/"
+                     "/\\(?:bookmarks\\|recentf\\|COMMIT_EDITMSG\\)\\'"))
 
   :config
-  (add-to-list 'recentf-exclude no-littering-var-directory)
-  (add-to-list 'recentf-exclude no-littering-etc-directory)
+  (add-to-list 'recentf-exclude (concat "\\`" (regexp-quote (file-name-as-directory no-littering-var-directory))))
+  (add-to-list 'recentf-exclude (concat "\\`" (regexp-quote (file-name-as-directory no-littering-etc-directory))))
 
   (recentf-mode 1)
 
@@ -1068,7 +1062,6 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   (doom-modeline-buffer-file-name-style 'buffer-name)
   (doom-modeline-modal nil) ; keep meow's own indicator
   (doom-modeline-minor-modes t)
-  (doom-modeline-check nil) ; keep flymake
   (doom-modeline-check 'simple))
 #+end_src
 
@@ -1245,7 +1238,6 @@ With a prefix argument, choose the docsets instead."
 
   ;; tree-sit
   (indent-bars-treesit-support t)
-  (indent-bars-treesit-scope nil)
   ;; (indent-bars-ts-color '("#808080" :blend 1))
   (indent-bars-treesit-wrap '((python argument_list parameters
                                       list list_comprehension
@@ -2149,7 +2141,7 @@ https://robert.kra.hn/posts/rust-emacs-setup/
 (use-package markdown-ts-mode
   :elpaca nil
   :mode (("/README\\(?:\\.md\\)?\\'" . markdown-ts-mode)
-         ("\\.m[k]d\\'" . markdown-ts-mode))
+         ("\\.mk?d\\'" . markdown-ts-mode))
 
   :custom
   (markdown-ts-fontify-code-blocks-natively t)
@@ -2474,25 +2466,23 @@ These buffers can be seen by using space.
 
 #+begin_src emacs-lisp
 (with-eval-after-load 'consult
-
-  (with-eval-after-load 'consult
-    (dolist (prefix '("Async-native-compile"
-                      "EGLOT"
-                      "Embark"
-                      "Flymake"
-                      "Native-compile"
-                      "Occur"
-                      "Warnings"
-                      "apheleia"
-                      "clangd"
-                      "elpaca"
-                      "envrc"
-                      "lsp"))
-      (add-to-list 'consult-buffer-filter
-                   (concat "\\`\\*" (regexp-quote prefix))))
-
+  (dolist (prefix '("Async-native-compile"
+                    "EGLOT"
+                    "Embark"
+                    "Flymake"
+                    "Native-compile"
+                    "Occur"
+                    "Warnings"
+                    "apheleia"
+                    "clangd"
+                    "elpaca"
+                    "envrc"
+                    "lsp"))
     (add-to-list 'consult-buffer-filter
-                 (rx string-start (optional "*") "magit" (any "-: "))))
+                 (concat "\\`\\*" (regexp-quote prefix))))
+
+  (add-to-list 'consult-buffer-filter
+               (rx string-start (optional "*") "magit" (any "-: ")))
 
   (defvar my/consult-mode-buffer-sources nil)
 
@@ -2935,9 +2925,6 @@ Restart Emacs afterwards to load the rebuilt grammars."
                         toml
                         typst
                         yaml))
-
-  :init
-  (setq treesit-enabled-modes t)
 
   :config
   (treesit-auto-add-to-auto-mode-alist))
