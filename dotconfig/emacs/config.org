@@ -10,6 +10,7 @@
 (setq debug-on-error nil)
 #+end_src
 
+
 * notes
 
 https://www.emacswiki.org/emacs/GnusAuthinfo
@@ -21,6 +22,7 @@ https://stackoverflow.com/questions/2423834/move-line-region-up-and-down-in-emac
 
 
 * prerequisites
+
 ** delight
 
 #+begin_src emacs-lisp
@@ -86,8 +88,8 @@ https://stackoverflow.com/questions/2423834/move-line-region-up-and-down-in-emac
   (window-combination-resize t)
 
   (minibuffer-prompt-properties '(read-only t
-                                  cursor-intangible t
-                                  face minibuffer-prompt)))
+                                            cursor-intangible t
+                                            face minibuffer-prompt)))
 #+end_src
 
 ** saving & backups
@@ -172,7 +174,6 @@ Parts from http://pragmaticemacs.com/emacs/auto-save-and-backup-every-save/
   (warning-minimum-level :error))
 #+end_src
 
-
 ** autorevert
 
 #+begin_src emacs-lisp
@@ -216,7 +217,7 @@ Parts from http://pragmaticemacs.com/emacs/auto-save-and-backup-every-save/
   (bookmark-save-flag 1)
 
   :bind (:prefix-map bookmark-prefix-map
-         :prefix "C-c b")
+                     :prefix "C-c b")
   (:map bookmark-prefix-map
         ("c" . consult-bookmark)
         ("d" . bookmark-delete)
@@ -492,8 +493,8 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   (ispell-personal-dictionary (expand-file-name "hunspell/dictionaries/hunspell_personal" (getenv "XDG_CONFIG_HOME")))
   (ispell-dictionary "en_GB"))
 
-  ;; :hook
-  ;; (prog-mode . flyspell-prog-mode))
+;; :hook
+;; (prog-mode . flyspell-prog-mode))
 #+end_src
 
 ** mouse
@@ -552,6 +553,7 @@ Preserve point and match data, and retain Isearch's visibility filtering."
               ("R" . project-remember-projects-under)
               ("Z" . project-forget-zombie-projects)))
 #+end_src
+
 ** recentf
 
 #+begin_src emacs-lisp
@@ -764,49 +766,49 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   :elpaca nil
 
   :bind (:prefix-map my/window-prefix-map
-         :prefix "C-c w")
+                     :prefix "C-c w")
 
   :bind (:repeat-map my/window-prefix-map
-         :continue
-         ("w"         . windmove-up)
-         ("a"         . windmove-left)
-         ("s"         . windmove-down)
-         ("d"         . windmove-right)
-         ("["         . previous-buffer)
-         ("]"         . next-buffer)
-         ("<left>"    . windmove-left)
-         ("<right>"   . windmove-right)
-         ("<up>"      . windmove-up)
-         ("<down>"    . windmove-down)
-         ("S-<left>"  . windmove-swap-states-left)
-         ("S-<right>" . windmove-swap-states-right)
-         ("S-<up>"    . windmove-swap-states-up)
-         ("S-<down>"  . windmove-swap-states-down)
-         ("C-<left>"  . shrink-window-horizontally)
-         ("C-<right>" . enlarge-window-horizontally)
-         ("C-<up>"    . enlarge-window)
-         ("C-<down>"  . shrink-window)
-         ("o"         . window-layout-rotate-clockwise)
-         ("O"         . window-layout-rotate-anticlockwise)
-         ("q"         . delete-window)
-         ("z"         . winner-undo)
-         ("u"         . winner-undo)
-         ("U"         . winner-redo)
+                     :continue
+                     ("w"         . windmove-up)
+                     ("a"         . windmove-left)
+                     ("s"         . windmove-down)
+                     ("d"         . windmove-right)
+                     ("["         . previous-buffer)
+                     ("]"         . next-buffer)
+                     ("<left>"    . windmove-left)
+                     ("<right>"   . windmove-right)
+                     ("<up>"      . windmove-up)
+                     ("<down>"    . windmove-down)
+                     ("S-<left>"  . windmove-swap-states-left)
+                     ("S-<right>" . windmove-swap-states-right)
+                     ("S-<up>"    . windmove-swap-states-up)
+                     ("S-<down>"  . windmove-swap-states-down)
+                     ("C-<left>"  . shrink-window-horizontally)
+                     ("C-<right>" . enlarge-window-horizontally)
+                     ("C-<up>"    . enlarge-window)
+                     ("C-<down>"  . shrink-window)
+                     ("o"         . window-layout-rotate-clockwise)
+                     ("O"         . window-layout-rotate-anticlockwise)
+                     ("q"         . delete-window)
+                     ("z"         . winner-undo)
+                     ("u"         . winner-undo)
+                     ("U"         . winner-redo)
 
-         :exit
-         ("f"         . delete-other-windows)
-         ("e"         . split-window-below)
-         ("r"         . split-window-right)
-         ("0"         . delete-window)
-         ("1"         . delete-other-windows)
-         ("2"         . split-window-below)
-         ("3"         . split-window-right)
-         ("="         . balance-windows-area)
-         ("c"         . compare-windows)
-         ("h"         . window-layout-flip-leftright)
-         ("l"         . display-line-numbers-mode)
-         ("t"         . window-layout-transpose)
-         ("v"         . window-layout-flip-topdown))
+                     :exit
+                     ("f"         . delete-other-windows)
+                     ("e"         . split-window-below)
+                     ("r"         . split-window-right)
+                     ("0"         . delete-window)
+                     ("1"         . delete-other-windows)
+                     ("2"         . split-window-below)
+                     ("3"         . split-window-right)
+                     ("="         . balance-windows-area)
+                     ("c"         . compare-windows)
+                     ("h"         . window-layout-flip-leftright)
+                     ("l"         . display-line-numbers-mode)
+                     ("t"         . window-layout-transpose)
+                     ("v"         . window-layout-flip-topdown))
 
   :custom
   (split-height-threshold nil) ; Avoid top/bottom splits.
@@ -837,6 +839,7 @@ Preserve point and match data, and retain Isearch's visibility filtering."
 
 
 * theme
+
 ** batppuccin
 
 #+begin_src emacs-lisp
@@ -866,6 +869,7 @@ Preserve point and match data, and retain Isearch's visibility filtering."
 
 
 * external, etc.
+
 ** activities
 
 #+begin_src emacs-lisp
@@ -874,14 +878,14 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   :demand t
 
   :bind (:prefix-map my/activities-prefix-map
-         :prefix "C-c w A"
-         ("n" . activities-new)
-         ("d" . activities-define)
-         ("r" . activities-resume)
-         ("s" . activities-suspend)
-         ("g" . activities-revert)
-         ("b" . activities-switch-buffer)
-         ("l" . activities-list))
+                     :prefix "C-c w A"
+                     ("n" . activities-new)
+                     ("d" . activities-define)
+                     ("r" . activities-resume)
+                     ("s" . activities-suspend)
+                     ("g" . activities-revert)
+                     ("b" . activities-switch-buffer)
+                     ("l" . activities-list))
 
   :config
   (require 'activities-tabs)
@@ -1059,7 +1063,6 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   (doom-modeline-mode 1)
   (setq flymake-mode-line-format (doom-modeline--original-value 'flymake-mode-line-format))
 
-
   :custom
   (doom-modeline-icon nil)
   (doom-modeline-buffer-file-name-style 'buffer-name)
@@ -1133,7 +1136,6 @@ Preserve point and match data, and retain Isearch's visibility filtering."
 
   :custom
   (ghostel-tramp-shell-integration nil))
-
 #+end_src
 
 ** helpful
@@ -1167,8 +1169,8 @@ With a prefix argument, choose the docsets instead."
     (require 'devdocs)
     (unless (or ask-docs devdocs-current-docs)
       (when-let* ((language (cond
-                            ((derived-mode-p 'python-base-mode) "python")
-                            ((derived-mode-p 'c++-mode 'c++-ts-mode) "cpp"))))
+                             ((derived-mode-p 'python-base-mode) "python")
+                             ((derived-mode-p 'c++-mode 'c++-ts-mode) "cpp"))))
         (setq-local devdocs-current-docs
                     (seq-keep
                      (lambda (doc)
@@ -1211,7 +1213,7 @@ With a prefix argument, choose the docsets instead."
   :elpaca t
 
   :config
-  (global-visual-wrap-prefix-mode -1) ;; seesm to conflict with indent-bars
+  (global-visual-wrap-prefix-mode -1) ;; seems to conflict with indent-bars
 
   (defun my/safe-enable-indent-bars ()
     "Activate indent-bars in code buffers, excluding internal helper buffers."
@@ -1240,7 +1242,6 @@ With a prefix argument, choose the docsets instead."
   (indent-bars-width-frac 0.2)
   (indent-bars-pad-frac 0.1)
   (indent-bars-depth-update-delay 0.1)
-
 
   ;; tree-sit
   (indent-bars-treesit-support t)
@@ -1367,10 +1368,10 @@ With a prefix argument, choose the docsets instead."
 
   (dolist (state '(normal motion))
     (meow-define-keys state
-      '("H" . backward-sexp)
-      '("J" . forward-paragraph)
-      '("K" . backward-paragraph)
-      '("L" . forward-sexp)))
+                      '("H" . backward-sexp)
+                      '("J" . forward-paragraph)
+                      '("K" . backward-paragraph)
+                      '("L" . forward-sexp)))
 
   ;; Keep C-c bindings behind SPC c and allow native motion-state fallbacks.
   (setf (alist-get 'leader meow-keymap-alist) (make-sparse-keymap))
@@ -1459,22 +1460,22 @@ With a prefix argument, choose the docsets instead."
   :elpaca t
 
   :bind (:prefix-map my/edit-prefix-map
-         :prefix "C-c e")
+                     :prefix "C-c e")
 
   :bind (:map my/edit-prefix-map
-         :prefix-map my/mc-prefix-map
-         :prefix "c")
+              :prefix-map my/mc-prefix-map
+              :prefix "c")
 
   :bind (:repeat-map my/mc-prefix-map
-         ("n" . mc/mark-next-like-this)
-         ("p" . mc/mark-previous-like-this)
-         ("s" . mc/skip-to-next-like-this)
-         ("u" . mc/unmark-next-like-this)
-         ("a" . mc/mark-all-like-this)
-         ("l" . mc/edit-lines)
-         :exit
-         ("e" . mc/mark-more-like-this-extended)
-         ("P" . my/mc-mark-pair))
+                     ("n" . mc/mark-next-like-this)
+                     ("p" . mc/mark-previous-like-this)
+                     ("s" . mc/skip-to-next-like-this)
+                     ("u" . mc/unmark-next-like-this)
+                     ("a" . mc/mark-all-like-this)
+                     ("l" . mc/edit-lines)
+                     :exit
+                     ("e" . mc/mark-more-like-this-extended)
+                     ("P" . my/mc-mark-pair))
 
   :bind (("C-S-." . mc/mark-next-like-this)
          ("C-S-," . mc/mark-previous-like-this)
@@ -1500,9 +1501,9 @@ Keep existing cursors and avoid duplicate positions."
         (mc/pop-state-from-overlay cursor))
       (deactivate-mark)
       (mc/save-excursion
-        (goto-char (1- end))
-        (unless (mc/fake-cursor-at-point)
-          (mc/create-fake-cursor-at-point)))
+       (goto-char (1- end))
+       (unless (mc/fake-cursor-at-point)
+         (mc/create-fake-cursor-at-point)))
       (mc/maybe-multiple-cursors-mode)))
 
   (add-to-list 'mc/cmds-to-run-once 'my/mc-mark-pair)
@@ -1557,8 +1558,8 @@ Keep existing cursors and avoid duplicate positions."
 #+end_src
 
 
-
 * undo and redo
+
 ** undo-fu
 
 #+begin_src emacs-lisp
@@ -1601,8 +1602,8 @@ Keep existing cursors and avoid duplicate positions."
 #+end_src
 
 
-
 * vc
+
 ** blamer
 
 #+begin_src emacs-lisp
@@ -1774,8 +1775,8 @@ Keep existing cursors and avoid duplicate positions."
   :demand t
 
   :bind (:map magit-prefix-map
-         ("D" . difftastic-magit-diff)
-         ("C" . difftastic-magit-show))
+              ("D" . difftastic-magit-diff)
+              ("C" . difftastic-magit-show))
 
   :config
   (difftastic-bindings-mode 1))
@@ -1826,6 +1827,7 @@ Keep existing cursors and avoid duplicate positions."
 
 
 * languages
+
 ** C/++
 
 #+begin_src emacs-lisp
@@ -1839,8 +1841,8 @@ Keep existing cursors and avoid duplicate positions."
          ("\\.def\\'" . c++-ts-mode))
 
   :bind (:map c-ts-base-mode-map
-            :prefix-map c-family-prefix-map
-            :prefix "C-c m")
+              :prefix-map c-family-prefix-map
+              :prefix "C-c m")
 
   :bind (:map c-family-prefix-map
               :prefix-map c-family-file-prefix-map
@@ -2132,6 +2134,7 @@ https://robert.kra.hn/posts/rust-emacs-setup/
 
 
 * markup
+
 ** json
 
 #+begin_src emacs-lisp
@@ -2205,6 +2208,7 @@ https://robert.kra.hn/posts/rust-emacs-setup/
 
 
 * org
+
 ** org
 
 #+begin_src emacs-lisp
@@ -2321,6 +2325,7 @@ https://robert.kra.hn/posts/rust-emacs-setup/
 
 
 * completion
+
 ** cape
 
 #+begin_src emacs-lisp
@@ -2335,10 +2340,10 @@ https://robert.kra.hn/posts/rust-emacs-setup/
   (add-to-list 'completion-at-point-functions #'cape-dabbrev)
   (add-to-list 'completion-at-point-functions #'cape-file)
   (add-to-list 'completion-at-point-functions #'cape-elisp-block)
-  ;;(add-to-list 'completion-at-point-functions #'cape-history)
-  ;;(add-to-list 'completion-at-point-functions #'cape-keyword)
-  ;;(add-to-list 'completion-at-point-functions #'cape-abbrev)
-  ;;(add-to-list 'completion-at-point-functions #'cape-elisp-symbol)
+  ;; (add-to-list 'completion-at-point-functions #'cape-history)
+  ;; (add-to-list 'completion-at-point-functions #'cape-keyword)
+  ;; (add-to-list 'completion-at-point-functions #'cape-abbrev)
+  ;; (add-to-list 'completion-at-point-functions #'cape-elisp-symbol)
 
   :bind (:prefix-map cape-prefix-map :prefix "C-c p")
   (:map cape-prefix-map
@@ -2409,58 +2414,58 @@ https://robert.kra.hn/posts/rust-emacs-setup/
    ("M-s e" . consult-isearch-history)
 
    :map isearch-mode-map
-       ("M-e" . consult-isearch-history)         ;; orig. isearch-edit-string
-       ("M-s e" . consult-isearch-history)       ;; orig. isearch-edit-string
-       ("M-s l" . consult-line)                  ;; needed by consult-line to detect isearch
-       ("M-s L" . consult-line-multi)            ;; needed by consult-line to detect isearch
+   ("M-e" . consult-isearch-history)         ;; orig. isearch-edit-string
+   ("M-s e" . consult-isearch-history)       ;; orig. isearch-edit-string
+   ("M-s l" . consult-line)                  ;; needed by consult-line to detect isearch
+   ("M-s L" . consult-line-multi)            ;; needed by consult-line to detect isearch
 
    :map search-prefix-map
-        ("d" . consult-fd) ;; Alternative: consult-find
-        ("c" . consult-locate)
-        ("G" . consult-grep)
-        ("g" . consult-git-grep)
-        ("r" . consult-ripgrep)
-        ("l" . consult-filter-prefix-map)
-        ("s" . consult-line)
-        ("L" . consult-line-multi)
-        ("k" . consult-keep-lines)
-        ("u" . consult-focus-lines)
+   ("d" . consult-fd) ;; Alternative: consult-find
+   ("c" . consult-locate)
+   ("G" . consult-grep)
+   ("g" . consult-git-grep)
+   ("r" . consult-ripgrep)
+   ("l" . consult-filter-prefix-map)
+   ("s" . consult-line)
+   ("L" . consult-line-multi)
+   ("k" . consult-keep-lines)
+   ("u" . consult-focus-lines)
 
    :map consult-filter-prefix-map
-        ("." . (lambda (directory)
-                 (interactive "P")
-                 (let ((consult-ripgrep-args (append (consult--build-args consult-ripgrep-args) '("--hidden" "--glob=**/.*" "--glob=**/.*/**"))))
-                   (consult-ripgrep directory))))
-        ("p" . (lambda (directory) (interactive "P") (my/consult-type "py" directory)))
-        ("c" . (lambda (directory) (interactive "P") (my/consult-type "c" directory)))
-        ("C" . (lambda (directory) (interactive "P") (my/consult-type "cpp" directory)))
-        ("t" . (lambda (directory) (interactive "P") (my/consult-glob "*.td" directory)))
-        ("m" . (lambda (directory) (interactive "P") (my/consult-glob "*.mlir" directory)))
+   ("." . (lambda (directory)
+            (interactive "P")
+            (let ((consult-ripgrep-args (append (consult--build-args consult-ripgrep-args) '("--hidden" "--glob=**/.*" "--glob=**/.*/**"))))
+              (consult-ripgrep directory))))
+   ("p" . (lambda (directory) (interactive "P") (my/consult-type "py" directory)))
+   ("c" . (lambda (directory) (interactive "P") (my/consult-type "c" directory)))
+   ("C" . (lambda (directory) (interactive "P") (my/consult-type "cpp" directory)))
+   ("t" . (lambda (directory) (interactive "P") (my/consult-glob "*.td" directory)))
+   ("m" . (lambda (directory) (interactive "P") (my/consult-glob "*.mlir" directory)))
 
-    :map goto-prefix-map
-        ("a" . consult-org-agenda)
-        ("b" . consult-bookmark)
-        ("e" . consult-compile-error)
-        ("f" . consult-flymake)
-        ("g" . consult-goto-line)             ;; orig. goto-line
-        ("i" . consult-imenu)
-        ("I" . consult-imenu-multi)
-        ("k" . consult-global-mark)
-        ("m" . consult-mark)
-        ("o" . consult-outline)               ;; Alternative: consult-org-heading
-        ("r" . consult-grep-match)
+   :map goto-prefix-map
+   ("a" . consult-org-agenda)
+   ("b" . consult-bookmark)
+   ("e" . consult-compile-error)
+   ("f" . consult-flymake)
+   ("g" . consult-goto-line)             ;; orig. goto-line
+   ("i" . consult-imenu)
+   ("I" . consult-imenu-multi)
+   ("k" . consult-global-mark)
+   ("m" . consult-mark)
+   ("o" . consult-outline)               ;; Alternative: consult-org-heading
+   ("r" . consult-grep-match)
 
-    :map consult-prefix-map
-        ("M" . consult-man)
-        ("m" . consult-mode-command)
-        ("n" . consult-minor-mode-menu)
-        ("t" . consult-theme)
-        ("r" . consult-register-prefix-map)
+   :map consult-prefix-map
+   ("M" . consult-man)
+   ("m" . consult-mode-command)
+   ("n" . consult-minor-mode-menu)
+   ("t" . consult-theme)
+   ("r" . consult-register-prefix-map)
 
-    :map consult-register-prefix-map
-        ("l" . consult-register-load)
-        ("s" . consult-register-store)          ;; orig. abbrev-prefix-mark (unrelated)
-        ("x" . consult-register)))
+   :map consult-register-prefix-map
+   ("l" . consult-register-load)
+   ("s" . consult-register-store)          ;; orig. abbrev-prefix-mark (unrelated)
+   ("x" . consult-register)))
 #+end_src
 
 *** buffer sources
@@ -2600,6 +2605,7 @@ An explicit terminal avoids stale `tty' parameters on emacsclient frames."
 #+end_src
 
 ** embark
+
 *** embark
 
 #+begin_src emacs-lisp
@@ -2723,6 +2729,7 @@ An explicit terminal avoids stale `tty' parameters on emacsclient frames."
 
 
 * eglot
+
 ** eglot
 
 maybe: https://github.com/casouri/eldoc-box
@@ -2795,7 +2802,6 @@ maybe: https://github.com/casouri/eldoc-box
   (add-to-list 'eglot-server-programs '(rust-ts-mode . ("rust-analyzer"
                                                         :initializationOptions (:check (:command "clippy")))))
   (add-to-list 'eglot-server-programs '((toml-ts-mode conf-toml-mode) . ("taplo" "lsp" "stdio")))
-
 
   (add-to-list 'eglot-server-programs `((mlir-mode :language-id "mlir") . llvm-tools-eglot-mlir))
   (add-to-list 'eglot-server-programs `((pdll-mode :language-id "pdll") . llvm-tools-eglot-pdll))
@@ -2893,6 +2899,7 @@ maybe: https://github.com/casouri/eldoc-box
 
 
 * tree sitter
+
 ** treesit-auto
 
 (treesit-library-abi-version)
@@ -2982,9 +2989,9 @@ For a project-specific launch/build, set =dape-command= in =.dir-locals.el=, e.g
 
 #+begin_src emacs-lisp :tangle no
 ((nil . ((dape-command . (lldb-dap
-                         :program "build/debug/app"
-                         :args []
-                         compile "cmake --build build/debug")))))
+                          :program "build/debug/app"
+                          :args []
+                          compile "cmake --build build/debug")))))
 #+end_src
 
 Paths are relative to the project root.
@@ -3026,6 +3033,7 @@ Dape launches only after a successful build when =compile= is supplied.
 
 
 * terminal
+
 See https://whhone.com/emacs-config/#enable-lexical-binding for some fixes
 
 ** xclip
