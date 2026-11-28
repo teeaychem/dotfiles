@@ -15,7 +15,12 @@ let
   ];
 
   editingPackages = [
-    pkgs.hunspell
+    # Dictionaries live in the Nix store under share/hunspell.
+    # withDicts wraps Hunspell to prepend that directory to DICPATH.
+    (pkgs.hunspell.withDicts (dicts: [
+      dicts.en_GB-large
+      dicts.en_US-large
+    ]))
     pkgs.neovim
   ];
 
