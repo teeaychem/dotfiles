@@ -13,7 +13,6 @@ if [ ! -x ./configure.sh ]; then
 fi
 
 exec ./configure.sh \
-    --static \
     --best \
     --gpl \
     --no-cryptominisat \
