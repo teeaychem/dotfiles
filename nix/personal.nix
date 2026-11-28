@@ -2,6 +2,9 @@
 {
   manifest = {
     version = 3;
-    files = linkFiles { source = "personal"; directory = home; };
+    files = linkFiles {
+      source = "personal";
+      directory = home;
+    };
   };
 }

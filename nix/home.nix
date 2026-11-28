@@ -1,4 +1,8 @@
-{ pkgs, home, linkFiles }:
+{
+  pkgs,
+  home,
+  linkFiles,
+}:
 let
   xdg = builtins.getEnv "XDG_CONFIG_HOME";
 
@@ -86,9 +90,18 @@ in
   manifest = {
     version = 3;
     files =
-      linkFiles { source = "dotconfig"; directory = if xdg == "" then "${home}/.config" else xdg; }
-      ++ linkFiles { source = "homedir"; directory = home; }
-      ++ linkFiles { source = "dotconfig/zsh/.homedir/.zshenv"; directory = home; };
+      linkFiles {
+        source = "dotconfig";
+        directory = if xdg == "" then "${home}/.config" else xdg;
+      }
+      ++ linkFiles {
+        source = "homedir";
+        directory = home;
+      }
+      ++ linkFiles {
+        source = "dotconfig/zsh/.homedir/.zshenv";
+        directory = home;
+      };
   };
   packages = map toString (
     dataPackages
