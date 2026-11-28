@@ -901,6 +901,13 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   (setf (alist-get 'snapper-fmt apheleia-formatters)
         '("snapper-fmt" "--stdin-filepath" filepath))
 
+  (setf (alist-get 'mdformat apheleia-formatters) '("mdformat" "--no-extensions" "-"))
+  (setf (alist-get 'mdformat-gfm apheleia-formatters) '("mdformat" "--extensions" "gfm" "-"))
+  (setf (alist-get 'mdformat-myst apheleia-formatters) '("mdformat" "--extensions" "myst" "-"))
+  (setf (alist-get 'markdown-mode apheleia-mode-alist) '(mdformat))
+  (setf (alist-get 'gfm-mode apheleia-mode-alist) '(mdformat))
+  (setf (alist-get 'markdown-ts-mode apheleia-mode-alist) '(mdformat))
+
   (setf (alist-get 'my-ruff apheleia-formatters) '("ruff" "format" "--silent" "--line-length" "320" "--stdin-filename" filepath "-"))
   (setf (alist-get 'python-mode apheleia-mode-alist) '(ruff-isort my-ruff))
   (setf (alist-get 'python-ts-mode apheleia-mode-alist) '(ruff-isort my-ruff))

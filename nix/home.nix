@@ -30,6 +30,10 @@ let
 
   formattingPackages = [
     pkgs.gersemi
+    (pkgs.mdformat.withPlugins (ps: [
+      ps.mdformat-gfm
+      ps.mdformat-myst
+    ]))
     pkgs.shfmt
   ];
 
