@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 
+uv tool install docling
+uv tool install 'ocrmypdf[rapidocr]'
 uv tool install pre-commit
 uv tool install ruff
 uv tool install 'sembr[cpu]'

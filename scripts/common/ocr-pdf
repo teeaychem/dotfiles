@@ -21,7 +21,9 @@ for input in $argv
         continue
     end
 
-    ocrmypdf --redo-ocr --output-type pdfa \
+    ocrmypdf --force-ocr --output-type pdfa \
+        --ocr-engine rapidocr --pdf-renderer fpdf2 \
+        --oversample 400 --rapidocr-max-side-len 4400 \
         -- "$input" "$output"
     or set result 1
 end
