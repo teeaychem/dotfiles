@@ -46,9 +46,7 @@
                 withMailutils = false;
                 withCompressInstall = false;
               };
-            in
-            {
-              default = emacs.overrideAttrs (old: {
+              configuredEmacs = emacs.overrideAttrs (old: {
                 # src = inputs.emacs-src;
                 # version = "31-git-${inputs.emacs-src.shortRev}";
                 configureFlags = nixpkgs.lib.unique (
@@ -69,6 +67,22 @@
                   ]
                 );
               });
+            in
+            {
+              default =
+                if pkgs.stdenv.hostPlatform.isLinux then
+                  pkgs.symlinkJoin {
+                    name = "emacs-with-sssd";
+                    paths = [ configuredEmacs ];
+                    nativeBuildInputs = [ pkgs.makeWrapper ];
+
+                    postBuild = ''
+                      wrapProgram "$out/bin/emacs" \
+                        --prefix LD_LIBRARY_PATH : "${pkgs.sssd}/lib"
+                    '';
+                  }
+                else
+                  configuredEmacs;
             }
           );
     };
