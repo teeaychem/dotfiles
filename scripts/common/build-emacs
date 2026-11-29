@@ -1,5 +1,8 @@
 #!/usr/bin/env fish
 
+# brew install autoconf automake libgccjit pkg-config texinfo
+# brew install gnutls gcc
+
 # Environment:
 #   CC      GCC executable on Linux (default: gcc from PATH)
 #   CFLAGS  Optional compiler flags (default: Emacs configure defaults)
