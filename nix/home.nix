@@ -1,7 +1,9 @@
 {
   pkgs,
-  home,
+  config,
+  lib,
   linkFiles,
+  ...
 }:
 let
   xdg = builtins.getEnv "XDG_CONFIG_HOME";
@@ -91,23 +93,27 @@ let
   ];
 in
 {
-  manifest = {
-    version = 3;
-    files =
-      linkFiles {
+  xdg.enable = true;
+  xdg.configHome = lib.mkIf (xdg != "") xdg;
+
+  home.file =
+    assert lib.hasPrefix "${config.home.homeDirectory}/" config.xdg.configHome;
+    linkFiles [
+      {
         source = "dotconfig";
-        directory = if xdg == "" then "${home}/.config" else xdg;
+        directory = config.xdg.configHome;
       }
-      ++ linkFiles {
+      {
         source = "homedir";
-        directory = home;
+        directory = config.home.homeDirectory;
       }
-      ++ linkFiles {
+      {
         source = "dotconfig/zsh/.homedir/.zshenv";
-        directory = home;
-      };
-  };
-  packages = map toString (
+        directory = config.home.homeDirectory;
+      }
+    ];
+
+  home.packages =
     dataPackages
     ++ diffPackages
     ++ editingPackages
@@ -120,6 +126,5 @@ in
     ++ searchPackages
     ++ shellPackages
     ++ viewingPackages
-    ++ workspacePackages
-  );
+    ++ workspacePackages;
 }

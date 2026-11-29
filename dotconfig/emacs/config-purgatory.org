@@ -30,8 +30,7 @@ Either override is sufficient at time of writing, though I expect fixing the las
     nil))
 #+end_src
 
-
-** COMMENT lsp-mode
+* COMMENT lsp-mode
 *** lsp-mode
 #+begin_src emacs-lisp
 (use-package lsp-mode

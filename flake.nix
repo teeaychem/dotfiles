@@ -1,14 +1,14 @@
 {
-  description = "Dotfiles with standalone Hjem";
+  description = "Dotfiles with standalone Home Manager";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    hjem.url = "github:feel-co/hjem";
-    hjem.inputs.nixpkgs.follows = "nixpkgs";
+    home-manager.url = "github:nix-community/home-manager";
+    home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
-    { nixpkgs, hjem, ... }:
+    { nixpkgs, home-manager, ... }:
     let
       systems = [
         "aarch64-darwin"
@@ -19,10 +19,32 @@
       checkout = builtins.getEnv "PWD";
       home = builtins.getEnv "HOME";
       inherit (nixpkgs) lib;
-      linkFiles = import ./nix/link-sources.nix { inherit checkout lib pkgs; };
+      selectFiles = import ./nix/link-sources.nix { inherit checkout lib pkgs; };
+      mkHome =
+        extraModules:
+        home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          modules = [
+            ./nix/home.nix
+            ({ config, ... }: {
+              _module.args.linkFiles =
+                mappings:
+                lib.listToAttrs (
+                  map (file: {
+                    name = file.target;
+                    value.source = config.lib.file.mkOutOfStoreSymlink file.source;
+                  }) (lib.concatMap selectFiles mappings)
+                );
+              home.username = builtins.getEnv "USER";
+              home.homeDirectory = home;
+              home.stateVersion = "26.05";
+            })
+          ]
+          ++ extraModules;
+        };
     in
     {
-      hjemConfigurations =
+      homeConfigurations =
         assert lib.assertMsg (
           lib.hasPrefix "/" checkout
           && !lib.hasPrefix "/nix/store/" checkout
@@ -30,12 +52,12 @@
         ) "Run from the dotfiles checkout root with --impure.";
         assert lib.assertMsg (lib.hasPrefix "/" home) "HOME must be an absolute path.";
         {
-          portable = import ./nix/home.nix { inherit pkgs home linkFiles; };
-          personal = import ./nix/personal.nix { inherit home linkFiles; };
+          portable = mkHome [ ];
+          personal = mkHome [ ./nix/personal.nix ];
         };
 
-      packages = nixpkgs.lib.genAttrs systems (system: {
-        inherit (hjem.packages.${system}) hjem;
+      packages = lib.genAttrs systems (system: {
+        inherit (home-manager.packages.${system}) home-manager;
       });
     };
 }

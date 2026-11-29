@@ -1,20 +1,17 @@
 # dotfiles
 
-## Nix / Hjem
+## Nix / Home Manager
 
-From the checkout root, apply shared files and packages with `portable`.
-On a personal machine, also run the second command to link `personal/`.
+From the writable checkout root, switch the complete configuration for this machine.
+Use `portable` for shared files and packages, or `personal` to include the files under `personal/` as well.
 
 ```sh
-nix run .#hjem -- standalone switch --flake . --flake-attr hjemConfigurations.portable --impure
-nix run .#hjem -- standalone switch --flake . --flake-attr hjemConfigurations.personal --impure --state-dir ~/.local/state/hjem/personal
+nix run .#home-manager -- switch --flake .#portable --impure
+# On a personal machine use this instead:
+nix run .#home-manager -- switch --flake .#personal --impure
 ```
 
-When moving from the combined `mbp` configuration, run these commands in order.
-Afterward, switch each independently. Use the same `--state-dir` for personal
-builds, generation listings, and rollbacks.
-
-See [the Hjem notes](nix/README.md) for bootstrap and migration from Home Manager.
+See the [Home Manager notes](nix/README.md) for build commands and checkout requirements.
 
 ## fish
 

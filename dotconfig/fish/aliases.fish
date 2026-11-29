@@ -9,9 +9,9 @@ abbr --add -- grep 'grep --color=auto'
 abbr --add -- ll 'ls -lh'
 abbr --add -- treea 'tree -a --gitignore -I .git'
 
-# Hjem (from the checkout root)
-abbr --add -- switch-dotfiles 'nix run --offline --no-update-lock-file .#hjem -- standalone switch --flake . --flake-attr hjemConfigurations.portable --impure'
-abbr --add -- switch-personal 'nix run --offline --no-update-lock-file .#hjem -- standalone switch --flake . --flake-attr hjemConfigurations.personal --impure --state-dir ~/.local/state/hjem/personal'
+# Home Manager (from the checkout root)
+abbr --add -- switch-dotfiles 'nix run --offline --no-update-lock-file .#home-manager -- switch --flake .#portable --impure'
+abbr --add -- switch-personal 'nix run --offline --no-update-lock-file .#home-manager -- switch --flake .#personal --impure'
 
 # Git
 abbr --add -- g git

@@ -6,6 +6,10 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 
 export ZDOTDIR="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}"
 
-# Packages from the active standalone Hjem generation.
+# Packages installed in the user Nix profile.
 typeset -U path
-path=("$XDG_STATE_HOME/hjem/standalone/current-profile/bin" "${path[@]}")
+if [[ -d "$HOME/.nix-profile" ]]; then
+  path=("$HOME/.nix-profile/bin" "${path[@]}")
+else
+  path=("$XDG_STATE_HOME/nix/profiles/profile/bin" "${path[@]}")
+fi

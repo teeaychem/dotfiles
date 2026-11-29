@@ -41,7 +41,7 @@ let
 
 in
 {
-  source, # File or directory relative to dotfiles.checkout.
+  source, # File or directory relative to the checkout.
   directory, # Absolute destination directory.
 }:
 let
@@ -52,7 +52,6 @@ let
   sourcePrefix = "${if isDirectory then toString sourcePath else builtins.dirOf (toString sourcePath)}/";
 in
 map (file: {
-  type = "symlink";
   source = toString file;
   target = "${directory}/${lib.removePrefix sourcePrefix (toString file)}";
 }) files

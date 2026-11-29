@@ -35,14 +35,13 @@ set -gx DICTIONARY "en_GB"
 set -l fish_dir (path dirname (path resolve (status filename)))
 set -l checkout (path resolve "$fish_dir/../..")
 set -l platform (string lower -- (uname -s))
-set -l hjem_profile "$XDG_STATE_HOME/hjem/standalone/current-profile"
 set -l profile "$HOME/.nix-profile"
 if test -d "$XDG_STATE_HOME/nix/profiles/profile"; and not test -d "$profile"
     set profile "$XDG_STATE_HOME/nix/profiles/profile"
 end
 
 set -l bins "$HOME/.cargo/bin" "$checkout/scripts/$platform" "$checkout/scripts/common" \
-    "$XDG_BIN_HOME" "$HOME/.local/bin" "$ELAN_HOME/bin" "$hjem_profile/bin" "$profile/bin" /nix/var/nix/profiles/default/bin
+    "$XDG_BIN_HOME" "$HOME/.local/bin" "$ELAN_HOME/bin" "$profile/bin" /nix/var/nix/profiles/default/bin
 set -l prefix
 switch $platform
     case darwin
@@ -69,10 +68,9 @@ set -gx PATH $ordered_path
 
 # Fish needs an explicit path type for colon-separated names ending in DIRS.
 set -gx --path XDG_DATA_DIRS $XDG_DATA_DIRS
-for dir in /usr/share /usr/local/share /nix/var/nix/profiles/default/share "$profile/share" "$hjem_profile/share"
+for dir in /usr/share /usr/local/share /nix/var/nix/profiles/default/share "$profile/share"
     contains -- "$dir" $XDG_DATA_DIRS; or set -gp XDG_DATA_DIRS "$dir"
 end
 set -gx --path TERMINFO_DIRS $TERMINFO_DIRS
 contains -- "$profile/share/terminfo" $TERMINFO_DIRS; or set -gp TERMINFO_DIRS "$profile/share/terminfo"
-contains -- "$hjem_profile/share/terminfo" $TERMINFO_DIRS; or set -gp TERMINFO_DIRS "$hjem_profile/share/terminfo"
 contains -- /usr/share/terminfo $TERMINFO_DIRS; or set -ga TERMINFO_DIRS /usr/share/terminfo

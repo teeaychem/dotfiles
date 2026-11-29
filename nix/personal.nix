@@ -1,10 +1,9 @@
-{ home, linkFiles }:
+{ config, linkFiles, ... }:
 {
-  manifest = {
-    version = 3;
-    files = linkFiles {
+  home.file = linkFiles [
+    {
       source = "personal";
-      directory = home;
-    };
-  };
+      directory = config.home.homeDirectory;
+    }
+  ];
 }
