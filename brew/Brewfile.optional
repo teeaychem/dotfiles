@@ -3,29 +3,10 @@ brew "gnupg"
 brew "imagemagick"
 brew "pkg-config"
 
-
-# tree-sitter
-brew "tree-sitter"
-brew "tree-sitter-cli"
-
-
 # git
 brew "lazygit"
-
-
-# lua
-brew "luarocks"
-
-
-# linting
-brew "typos-cli" # typos
-
 
 # typst
 brew "typst"
 brew "tinymist" # language server
 brew "typstyle" # formatter
-
-
-# tools
-brew "z3"

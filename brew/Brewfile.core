@@ -2,20 +2,8 @@ brew "cmake"
 brew "gdb"
 brew "gforth"
 brew "lld"
-brew "pre-commit"
 brew "texlive"
-brew "typos-cli"
-
-# javascript
-
-brew "prettier"
-
-# rust
-brew "rust-analyzer"
 
 # python
 
 brew "python"
-brew "ruff"
-brew "ty"
-brew "uv"

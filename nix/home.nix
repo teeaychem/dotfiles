@@ -37,6 +37,9 @@ let
       ps.mdformat-myst
     ]))
     pkgs.shfmt
+    pkgs.nixfmt
+    pkgs.prettier
+    pkgs.tex-fmt
   ];
 
   gitPackages = [
@@ -51,13 +54,26 @@ let
     pkgs.marksman
     pkgs.neocmakelsp
     pkgs.nil
+    pkgs.rust-analyzer
     pkgs.taplo
     pkgs.texlab
     pkgs.yaml-language-server
   ];
 
+  languageToolPackages = [
+    pkgs.lua5_5
+    pkgs.lua55Packages.luarocks
+    pkgs.tree-sitter
+    pkgs.uv
+    pkgs.z3
+  ];
+
   lintingPackages = [
     pkgs.shellcheck
+    pkgs.ruff
+    pkgs.ty
+    pkgs.typos
+    pkgs.pre-commit
   ];
 
   monitoringPackages = [
@@ -114,6 +130,7 @@ in
     ++ formattingPackages
     ++ gitPackages
     ++ languageServerPackages
+    ++ languageToolPackages
     ++ lintingPackages
     ++ monitoringPackages
     ++ renderingPackages
