@@ -10,8 +10,10 @@ abbr --add -- ll 'ls -lh'
 abbr --add -- treea 'tree -a --gitignore -I .git'
 
 # Home Manager (from the checkout root)
-abbr --add -- switch-dotfiles 'nix run --offline --no-update-lock-file .#home-manager -- switch --flake .#portable --impure'
-abbr --add -- switch-personal 'nix run --offline --no-update-lock-file .#home-manager -- switch --flake .#personal --impure'
+# The Home Manager CLI forwards these settings to its own Nix invocation.
+set -l hm_switch 'nix run --offline --no-update-lock-file .#home-manager -- switch --no-substitute --option tarball-ttl 4294967295 --no-update-lock-file --impure --flake'
+abbr --add -- switch-dotfiles "$hm_switch .#portable"
+abbr --add -- switch-personal "$hm_switch .#personal"
 
 # Git
 abbr --add -- g git

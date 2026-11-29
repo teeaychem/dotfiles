@@ -96,22 +96,16 @@ in
   xdg.enable = true;
   xdg.configHome = lib.mkIf (xdg != "") xdg;
 
-  home.file =
-    assert lib.hasPrefix "${config.home.homeDirectory}/" config.xdg.configHome;
-    linkFiles [
-      {
-        source = "dotconfig";
-        directory = config.xdg.configHome;
-      }
-      {
-        source = "homedir";
-        directory = config.home.homeDirectory;
-      }
-      {
-        source = "dotconfig/zsh/.homedir/.zshenv";
-        directory = config.home.homeDirectory;
-      }
-    ];
+  home.file = linkFiles [
+    {
+      source = "dotconfig";
+      directory = config.xdg.configHome;
+    }
+    {
+      source = "homedir";
+      directory = config.home.homeDirectory;
+    }
+  ];
 
   home.packages =
     dataPackages

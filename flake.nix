@@ -29,10 +29,12 @@
             ({ config, ... }: {
               _module.args.linkFiles =
                 mappings:
-                lib.listToAttrs (
+                lib.mkMerge (
                   map (file: {
-                    name = file.target;
-                    value.source = config.lib.file.mkOutOfStoreSymlink file.source;
+                    ${lib.path.removePrefix (/. + home) (/. + file.target)}.source = lib.mkDefinition {
+                      file = file.source;
+                      value = config.lib.file.mkOutOfStoreSymlink file.source;
+                    };
                   }) (lib.concatMap selectFiles mappings)
                 );
               home.username = builtins.getEnv "USER";
