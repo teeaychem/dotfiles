@@ -103,7 +103,21 @@ let
   ];
 
   workspacePackages = [
-    pkgs.shpool
+    (
+      if pkgs.stdenv.hostPlatform.isLinux then
+        pkgs.symlinkJoin {
+          name = "shpool-with-sssd";
+          paths = [ pkgs.shpool ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+
+          postBuild = ''
+            wrapProgram "$out/bin/shpool" \
+              --prefix LD_LIBRARY_PATH : "${pkgs.sssd}/lib"
+          '';
+        }
+      else
+        pkgs.shpool
+    )
     pkgs.tmux
     pkgs.zellij
   ];
