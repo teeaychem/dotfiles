@@ -84,6 +84,7 @@ https://stackoverflow.com/questions/2423834/move-line-region-up-and-down-in-emac
   (save-interprogram-paste-before-kill t)
   (sentence-end-double-space nil)
   (translate-upper-case-key-bindings nil)
+  (trusted-content :all)
   (view-lossage-auto-refresh t)
   (window-combination-resize t)
 
