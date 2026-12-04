@@ -207,6 +207,8 @@ Choose a test directory each time.  With a prefix, also choose a different runne
                   (or (unless choose-runner (executable-find llvm-tools-lit-program))
                       (read-file-name "Project lit runner: " nil nil t))))
          (arguments (append (list runner) llvm-tools-lit-arguments (list test-path))))
+    (unless (and (file-regular-p runner) (file-executable-p runner))
+      (user-error "Select an exectuable lit runner* %s" runner))
     (setq-local llvm-tools-lit-program runner)
     (save-buffer)
     (llvm-tools--lit-view-results arguments major-mode)))
