@@ -137,6 +137,9 @@ in
     }
   ];
 
+  # Puts `home-manager` on PATH, e.g. for `home-manager news`.
+  programs.home-manager.enable = true;
+
   home.packages =
     dataPackages
     ++ diffPackages
