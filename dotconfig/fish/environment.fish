@@ -15,7 +15,7 @@ set -gx XDG_VIDEOS_DIR "$HOME/Videos"
 set -gx EDITOR "nvim"
 set -gx ET_NO_TELEMETRY "1"
 set -gx GFORTHHIST "$XDG_STATE_HOME/gforth/history"
-set -gx ELAN_HOME "$HOME/.local/opt/elan"
+set -gx ELAN_HOME "$XDG_DATA_HOME/elan"
 set -gx OPAMROOT "$XDG_DATA_HOME/opam"
 set -gx LESS "-RF"
 set -gx LESSHISTFILE "$XDG_STATE_HOME/less/history"
@@ -41,7 +41,7 @@ if test -d "$XDG_STATE_HOME/nix/profiles/profile"; and not test -d "$profile"
 end
 
 set -l bins "$HOME/.cargo/bin" "$checkout/scripts/$platform" "$checkout/scripts/common" \
-    "$XDG_BIN_HOME" "$HOME/.local/bin" "$ELAN_HOME/bin" "$profile/bin" /nix/var/nix/profiles/default/bin
+    "$XDG_BIN_HOME" "$HOME/.local/bin" "$profile/bin" /nix/var/nix/profiles/default/bin
 set -l prefix
 switch $platform
     case darwin

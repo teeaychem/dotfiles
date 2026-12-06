@@ -1125,11 +1125,50 @@ Restart Emacs afterwards to load the rebuilt grammars."
   :if (memq system-type '(darwin gnu/linux))
 
   :custom
-  (exec-path-from-shell-arguments '("-i" "-l"))
+  ;; The environment is defined in fish, while the login shell is default.
+  ;; `-l' alone suffices as fish loads `environment.fish' from `config.fish' regardless of interactivity.
+  (exec-path-from-shell-shell-name
+   (or (seq-find #'file-executable-p
+                 (list (expand-file-name "~/.nix-profile/bin/fish")
+                       (expand-file-name "nix/profiles/profile/bin/fish"
+                                         (or (getenv "XDG_STATE_HOME") "~/.local/state"))
+                       "/opt/homebrew/bin/fish"
+                       "/home/linuxbrew/.linuxbrew/bin/fish"
+                       "/usr/local/bin/fish"
+                       "/usr/bin/fish"))
+       (executable-find "fish")
+       (progn
+         (display-warning
+          'exec-path-from-shell
+          "fish not found: the environment comes from the default shell and lacks variables defined in fish"
+          :error)
+         nil)))
+  (exec-path-from-shell-arguments '("-l"))
   (exec-path-from-shell-variables
    '("PATH"
-     "DICPATH"
+     ;; Variables holding paths.
      "XDG_CONFIG_HOME"
+     "XDG_DATA_HOME"
+     "XDG_STATE_HOME"
+     "XDG_CACHE_HOME"
+     "XDG_DESKTOP_DIR"
+     "XDG_DOCUMENTS_DIR"
+     "XDG_DOWNLOAD_DIR"
+     "XDG_MUSIC_DIR"
+     "XDG_PICTURES_DIR"
+     "XDG_PUBLICSHARE_DIR"
+     "XDG_VIDEOS_DIR"
+     "DICPATH"
+     "ELAN_HOME"
+     "OPAMROOT"
+     "GFORTHHIST"
+     "LESSHISTFILE"
+     "IPYTHONDIR"
+     "KERAS_HOME"
+     "MPLCONFIGDIR"
+     "PYTHONPYCACHEPREFIX"
+     "PYTHON_HISTORY"
+     ;; Other variables.
      "OPENAI_API_KEY"
      "CODEX_API_KEY"
      "CLANGD_JOBS"))
@@ -1966,7 +2005,14 @@ Keep existing cursors and avoid duplicate positions."
 #+begin_src emacs-lisp
 (use-package nael-mode
   :elpaca (nael :type git :host codeberg :repo "mekeor/nael" :files ("nael/*.el" "nael/nael.info" "nael/nael.texi"))
+  :disabled
   :mode "\\.lean\\'")
+#+end_src
+
+#+begin_src emacs-lisp
+(use-package lena
+  :elpaca (lena :host github :repo "ISTA-PLV/lena"
+                :files ("lena/*.el" "lena/lena.info" "lena/lena.texi" "lena/NOTICE" "lena/LICENSE*")))
 #+end_src
 
 ** llvm
