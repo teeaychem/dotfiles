@@ -4,11 +4,16 @@
 
 ;; Find Clang driver paths for clangd's --query-driver allowlist, including
 ;; versioned executables, symlinks and matching cc/c++ aliases.
+;;
+;; Also provides `clangd-tools-clang-tidy-project', which runs run-clang-tidy
+;; over every translation unit in compile_commands.json.
 
 ;;; Code:
 
 (require 'cl-lib)
 (require 'subr-x)
+(require 'project)
+(require 'compile)
 
 (defun clangd-tools--path-variants (path)
   "Return PATH and its canonical path when PATH is executable."
@@ -54,6 +59,41 @@ Both the symlink spelling and canonical path are included because compilation da
          (drivers (clangd-tools--find-executables names directories))
          (aliases (clangd-tools--compiler-aliases drivers directories)))
     (delete-dups (mapcan #'clangd-tools--path-variants (append drivers aliases)))))
+
+;;; Project-wide clang-tidy
+
+(defvar clangd-tools-compilation-database-dirs
+  '("." "build" "build/debug" "build/release" "out" "cmake-build-debug" "cmake-build-release")
+  "Directories, relative to the project root, searched for compile_commands.json.")
+
+(defun clangd-tools--project-root ()
+  "Return the current project root, or `default-directory'."
+  (if-let* ((project (project-current))) (project-root project) default-directory))
+
+(defun clangd-tools--compilation-database-dir (root)
+  "Return the directory under ROOT containing compile_commands.json, or prompt for one."
+  (or (cl-loop for dir in clangd-tools-compilation-database-dirs
+               for path = (expand-file-name dir root)
+               when (file-exists-p (expand-file-name "compile_commands.json" path))
+               return path)
+      (read-directory-name "Directory containing compile_commands.json: " root nil t)))
+
+;;;###autoload
+(defun clangd-tools-clang-tidy-project (&optional files-regexp)
+  "Run run-clang-tidy over the current project in a `compilation-mode' buffer.
+
+Uses compile_commands.json and the project's .clang-tidy config.
+With a prefix argument, prompt for FILES-REGEXP to restrict the run to matching files."
+  (interactive (list (when current-prefix-arg (read-string "Files regexp: "))))
+  (let* ((root (clangd-tools--project-root))
+         (database (clangd-tools--compilation-database-dir root))
+         (runner (or (executable-find "run-clang-tidy") (user-error "run-clang-tidy not found on exec-path")))
+         (default-directory root)
+         (command (mapconcat #'shell-quote-argument
+                             (append (list runner "-quiet" "-p" (file-local-name (expand-file-name database)))
+                                     (and files-regexp (not (string-empty-p files-regexp)) (list files-regexp)))
+                             " ")))
+    (compilation-start command 'compilation-mode (lambda (_) (format "*clang-tidy: %s*" (file-name-nondirectory (directory-file-name root)))))))
 
 (provide 'clangd-tools)
 ;;; clangd-tools.el ends here

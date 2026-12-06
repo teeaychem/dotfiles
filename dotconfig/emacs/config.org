@@ -2788,7 +2788,7 @@ maybe: https://github.com/casouri/eldoc-box
 (use-package clangd-tools
   :elpaca nil
   :load-path "local-packages"
-  :commands clangd-tools-query-drivers)
+  :commands (clangd-tools-query-drivers clangd-tools-clang-tidy-project))
 #+end_src
 
 #+begin_src emacs-lisp
@@ -2894,7 +2894,8 @@ maybe: https://github.com/casouri/eldoc-box
               :prefix-map eglot-diagnostics-prefix-map
               :prefix "d"
               ("b" . #'flymake-show-buffer-diagnostics)
-              ("p" . #'flymake-show-project-diagnostics))
+              ("p" . #'flymake-show-project-diagnostics)
+              ("t" . #'clangd-tools-clang-tidy-project))
 
   :bind (:map eglot-prefix-map
               :prefix-map eglot-format-prefix-map
