@@ -39,7 +39,7 @@
                 );
               home.username = builtins.getEnv "USER";
               home.homeDirectory = home;
-              home.stateVersion = "26.05";
+              home.stateVersion = "26.11";
             })
           ]
           ++ extraModules;

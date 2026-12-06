@@ -5,12 +5,16 @@
 ;; Run lit tests, provide a PDLL mode, and construct Eglot server commands.
 ;; Set server paths and compilation databases with buffer or directory locals.
 ;; Explicit executable paths take precedence; PATH fallback is interactive only.
+;; Lit runners are found from an explicit path, then the project's Python environment (via PET), then `exec-path'.
 ;; Install LLVM's Emacs modes separately.
 
 ;;; Code:
 
 (require 'view)
 (require 'rx)
+(require 'seq)
+(require 'project)
+(require 'pet)
 
 (defgroup llvm-tools nil
   "Tools for working with LLVM projects."
@@ -67,9 +71,19 @@
                     my/tablegen-compilation-database))
   (put variable 'safe-local-variable #'stringp))
 
-(defcustom llvm-tools-lit-program "llvm-lit"
-  "Lit runner, preferably the build's generated llvm-lit."
-  :type 'string
+(defcustom llvm-tools-lit-program nil
+  "Explicit lit runner for this buffer or project, or nil to discover one.
+A path with a directory part is expanded against the project root and must be executable.
+A bare name is tried before `llvm-tools-lit-names'.
+Use an explicit path for a build's generated llvm-lit."
+  :type '(choice (const nil) file)
+  :safe #'stringp
+  :group 'llvm-tools)
+
+(defcustom llvm-tools-lit-names '("llvm-lit" "lit")
+  "Runner names to search for, in order, when discovering lit."
+  :type '(repeat string)
+  :safe (lambda (value) (and (listp value) (seq-every-p #'stringp value)))
   :group 'llvm-tools)
 
 (defcustom llvm-tools-lit-arguments
@@ -82,6 +96,7 @@
 
 (dolist (variable '(llvm-tools-mlir-opt-bin
                     llvm-tools-lit-program
+                    llvm-tools-lit-names
                     llvm-tools-lit-arguments
                     llvm-tools-mlir-lsp-server-bin
                     llvm-tools-mlir-pdll-lsp-server-bin
@@ -100,8 +115,8 @@
 
 (defun llvm-tools--lsp-server-path (setting path fallback interactive)
   "Return explicit PATH, or FALLBACK from `exec-path' when INTERACTIVE.
-Signal a user error when neither names an executable.  SETTING names
-the buffer-local option to report in the error."
+Signal a user error when neither names an executable.
+SETTING names the buffer-local option to report in the error."
   (cond
    ((llvm-tools--file-executable-p path) path)
    ((and interactive (executable-find fallback)))
@@ -116,9 +131,9 @@ Only use PATH fallback when INTERACTIVE is non-nil."
 
 (defun llvm-tools--eglot-database-command (language server-setting fallback database interactive)
   "Build an Eglot command for LANGUAGE with a readable DATABASE.
-SERVER-SETTING names the buffer-local executable option.  Use FALLBACK
-from PATH only when INTERACTIVE is non-nil.  LANGUAGE's lowercase name
-selects the compilation database option."
+SERVER-SETTING names the buffer-local executable option.
+Use FALLBACK from PATH only when INTERACTIVE is non-nil.
+LANGUAGE's lowercase name selects the compilation database option."
   (let ((server-path (llvm-tools--lsp-server-path
                       server-setting (symbol-value server-setting)
                       fallback interactive)))
@@ -181,37 +196,70 @@ Signal an error if the buffer already has a running process."
       (view-mode 1))
     buffer))
 
-(defun llvm-tools--lit-start-process (arguments buffer)
+(defun llvm-tools--lit-start-process (arguments buffer &optional path-directory)
   "Start lit with ARGUMENTS, sending output to BUFFER.
-Use a pipe and do not prompt about this process when exiting Emacs."
-  (let ((process-connection-type nil))
+Put PATH-DIRECTORY first on PATH for local runs.
+Use a pipe and do not prompt about this process when exiting."
+  (let ((process-connection-type nil)
+        (process-environment (copy-sequence process-environment))
+        (exec-path exec-path))
+    (when (and path-directory (not (file-remote-p default-directory)))
+      (let ((directory (directory-file-name (expand-file-name path-directory))))
+        (setenv "PATH" (string-join
+                        (cons directory (split-string (or (getenv "PATH") "") path-separator t))
+                        path-separator))
+        (push directory exec-path)))
     (let ((process (apply #'start-file-process "lit" buffer arguments)))
       (set-process-query-on-exit-flag process nil)
       process)))
 
-(defun llvm-tools--lit-view-results (arguments mode)
-  "Run lit with ARGUMENTS and display its output using MODE."
+(defun llvm-tools--lit-view-results (arguments mode &optional path-directory)
+  "Run lit with ARGUMENTS and display its output using MODE.
+PATH-DIRECTORY, when non-nil, leads PATH for the run."
   (let ((buffer (llvm-tools--lit-results-buffer mode default-directory)))
-    (llvm-tools--lit-start-process arguments buffer)
+    (llvm-tools--lit-start-process arguments buffer path-directory)
     (display-buffer buffer)
     buffer))
 
+(defun llvm-tools--lit-discover ()
+  "Return (RUNNER . PATH-DIRECTORY) for the current buffer's lit, or nil.
+Try `llvm-tools-lit-program', then the project's Python environment through PET, then `exec-path'.
+PATH-DIRECTORY, when non-nil, is the directory that should lead PATH so lit's tools match its runner."
+  (let* ((program llvm-tools-lit-program)
+         (explicit (and program (file-name-directory program)))
+         (names (if (and program (not explicit))
+                    (cons program llvm-tools-lit-names)
+                  llvm-tools-lit-names)))
+    (if explicit
+        (let* ((project (project-current))
+               (path (expand-file-name program (if project (project-root project) default-directory))))
+          (unless (file-executable-p path)
+            (signal 'llvm-tools-lit-error (list (format "llvm-tools-lit-program is not executable: %s" path))))
+          (cons path (file-name-directory path)))
+      (or (seq-some (lambda (name) (when-let* ((path (ignore-errors (pet-executable-find name)))) (cons path (file-name-directory path)))) names)
+          (seq-some (lambda (name) (when-let* ((path (executable-find name (file-remote-p default-directory)))) (cons path nil))) names)))))
+
+(defun llvm-tools--lit-runner (choose-runner)
+  "Return (RUNNER . PATH-DIRECTORY) for lit.
+Prompt for a runner if CHOOSE-RUNNER is non-nil or none is found."
+  (or (unless choose-runner (llvm-tools--lit-discover))
+      (let ((path (expand-file-name (read-file-name "Project lit runner: " nil nil t))))
+        (unless (and (file-regular-p path) (file-executable-p path))
+          (user-error "Select an executable lit runner: %s" path))
+        (cons path (file-name-directory path)))))
+
 (defun llvm-tools-lit-test-current-file (&optional choose-runner)
   "Save and run this lit test using `llvm-tools-lit-arguments'.
-Choose a test directory each time.  With a prefix, also choose a different runner."
+Find the runner each time, and choose a test directory each time.  With
+a prefix, choose the runner by hand."
   (interactive "P")
   (unless buffer-file-name
     (signal 'llvm-tools-lit-error '("This buffer does not visit a test file")))
-  (let* ((test-path (llvm-tools--lit-test-path buffer-file-name))
-         (runner (expand-file-name
-                  (or (unless choose-runner (executable-find llvm-tools-lit-program))
-                      (read-file-name "Project lit runner: " nil nil t))))
-         (arguments (append (list runner) llvm-tools-lit-arguments (list test-path))))
-    (unless (and (file-regular-p runner) (file-executable-p runner))
-      (user-error "Select an exectuable lit runner* %s" runner))
-    (setq-local llvm-tools-lit-program runner)
+  (let* ((runner (llvm-tools--lit-runner choose-runner))
+         (test-path (llvm-tools--lit-test-path buffer-file-name))
+         (arguments (append (list (file-local-name (car runner))) llvm-tools-lit-arguments (list test-path))))
     (save-buffer)
-    (llvm-tools--lit-view-results arguments major-mode)))
+    (llvm-tools--lit-view-results arguments major-mode (cdr runner))))
 
 (define-derived-mode pdll-mode mlir-mode "PDLL")
 
