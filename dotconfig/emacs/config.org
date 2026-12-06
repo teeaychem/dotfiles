@@ -686,30 +686,6 @@ Preserve point and match data, and retain Isearch's visibility filtering."
   (global-subword-mode 1))
 #+end_src
 
-** tramp
-
-#+begin_src emacs-lisp
-(use-package tramp
-  :elpaca nil
-  :disabled
-
-  :config
-  (connection-local-set-profile-variables 'remote-direct-async-process '((tramp-direct-async-process . t)))
-
-  (connection-local-set-profiles '(:application tramp :protocol "scp") 'remote-direct-async-process)
-
-  (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
-
-  :custom
-  (magit-tramp-pipe-stty-settings 'pty)
-  (remote-file-name-access-timeout 5)
-  (remote-file-name-inhibit-auto-save-visited t)
-  (remote-file-name-inhibit-locks t)
-  (tramp-copy-size-limit (* 1024 1024))
-  (tramp-use-scp-direct-remote-copying t)
-  (tramp-verbose 2))
-#+end_src
-
 ** treesit
 
 #+begin_src emacs-lisp
@@ -1999,8 +1975,8 @@ https://github.com/llvm/llvm-project.git
 
 #+begin_src emacs-lisp
 (use-package llvm-tools
-  :elpaca nil
-  :load-path "local-packages"
+  :elpaca (llvm-tools :host github :repo "teeaychem/llvm-tools.el")
+  ;; Loaded eagerly so the options' `:safe' predicates exist before directory locals are read.
   :demand t
   :bind ("C-c t l" . llvm-tools-lit-test-current-file))
 
@@ -2787,13 +2763,21 @@ maybe: https://github.com/casouri/eldoc-box
   (eglot-code-action-indications nil)
 
   :config
-  (add-hook 'eglot-managed-mode-hook (lambda () (eglot-inlay-hints-mode -1)))
+  (defun my/eglot-disable-inlay-hints ()
+    "Turn off inlay hints in Eglot-managed buffers."
+    (eglot-inlay-hints-mode -1))
 
-  (add-hook 'eglot-managed-mode-hook
-            (lambda ()
-              (when-let* (((derived-mode-p 'mlir-mode)) (provider (eglot-server-capable :completionProvider))
-                          ((listp provider))            (triggers (plist-get provider :triggerCharacters)))
-		(setf (plist-get provider :triggerCharacters) (vconcat (remove " " (append triggers nil)))))))
+  (defun my/eglot-mlir-drop-space-trigger ()
+    "Stop the MLIR server's space trigger character from starting completion."
+    (when-let* (((derived-mode-p 'mlir-mode))
+                (provider (eglot-server-capable :completionProvider))
+                ((listp provider))
+                (triggers (plist-get provider :triggerCharacters)))
+      (setf (plist-get provider :triggerCharacters)
+            (vconcat (remove " " (append triggers nil))))))
+
+  (add-hook 'eglot-managed-mode-hook #'my/eglot-disable-inlay-hints)
+  (add-hook 'eglot-managed-mode-hook #'my/eglot-mlir-drop-space-trigger)
 
   ;; (add-to-list 'eglot-stay-out-of 'flymake)
   (defun my/eglot-clangd (&optional _interactive _project)
@@ -2820,13 +2804,11 @@ maybe: https://github.com/casouri/eldoc-box
   (add-to-list 'eglot-server-programs '((markdown-mode gfm-mode markdown-ts-mode) . ("marksman" "server")))
   (add-to-list 'eglot-server-programs '((nix-mode nix-ts-mode) . ("nil")))
   (add-to-list 'eglot-server-programs '((yaml-mode yaml-ts-mode) . ("yaml-language-server" "--stdio")))
-  ;; Prefer VIRTUAL_ENV in uv projects without implicitly syncing at server startup.
+  ;; Use the project's venv `ty' as resolved by PET, else `ty' on PATH.
   (add-to-list 'eglot-server-programs `((python-base-mode :language-id "python") .
                                         ,(lambda (&optional _interactive project)
                                            (let ((default-directory (if project (project-root project) default-directory)))
-                                             (cond
-                                              ((and (executable-find "uv") (locate-dominating-file default-directory "uv.lock")) '("uv" "run" "--active" "--no-sync" "ty" "server"))
-                                              (t '("ty" "server")))))))
+                                             (list (or (pet-executable-find "ty") "ty") "server")))))
   (add-to-list 'eglot-server-programs '(rust-ts-mode . ("rust-analyzer"
                                                         :initializationOptions (:check (:command "clippy")))))
   (add-to-list 'eglot-server-programs '((toml-ts-mode conf-toml-mode) . ("taplo" "lsp" "stdio")))

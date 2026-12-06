@@ -133,3 +133,26 @@ Either override is sufficient at time of writing, though I expect fixing the las
                          (lsp-deferred))))
 
 #+end_src
+* COMMENT tramp
+
+#+begin_src emacs-lisp
+(use-package tramp
+  :elpaca nil
+  :disabled
+
+  :config
+  (connection-local-set-profile-variables 'remote-direct-async-process '((tramp-direct-async-process . t)))
+
+  (connection-local-set-profiles '(:application tramp :protocol "scp") 'remote-direct-async-process)
+
+  (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
+
+  :custom
+  (magit-tramp-pipe-stty-settings 'pty)
+  (remote-file-name-access-timeout 5)
+  (remote-file-name-inhibit-auto-save-visited t)
+  (remote-file-name-inhibit-locks t)
+  (tramp-copy-size-limit (* 1024 1024))
+  (tramp-use-scp-direct-remote-copying t)
+  (tramp-verbose 2))
+#+end_src
