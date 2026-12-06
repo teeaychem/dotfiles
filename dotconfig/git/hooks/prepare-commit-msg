@@ -1,0 +1,20 @@
+#!/bin/sh
+# Refuse commits made by agents.
+# prepare-commit-msg is used because `git commit --no-verify` skips pre-commit and commit-msg but not this hook.
+# Override for one command: ALLOW_AGENT_COMMIT=1 git commit ...
+
+# One line per agent: name the variable that identifies it.
+blocked_by=""
+[ -n "$CLAUDECODE" ] && blocked_by="CLAUDECODE"
+# [ -n "$OTHER_AGENT_VAR" ] && blocked_by="OTHER_AGENT_VAR"
+
+if [ -n "$blocked_by" ] && [ -z "$ALLOW_AGENT_COMMIT" ]; then
+    echo "git: commits are blocked for agents ($blocked_by is set; see ~/.config/git/hooks/prepare-commit-msg)" >&2
+    exit 1
+fi
+
+# core.hooksPath replaces the repository's own hooks, so chain to the local one.
+local_hook="$(git rev-parse --git-common-dir)/hooks/prepare-commit-msg"
+if [ -x "$local_hook" ]; then
+    exec "$local_hook" "$@"
+fi
