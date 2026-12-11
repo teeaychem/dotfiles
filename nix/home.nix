@@ -128,10 +128,12 @@ in
 
   home.file = linkFiles [
     {
+      inherit (config.dotfiles) checkout;
       source = "dotconfig";
       directory = config.xdg.configHome;
     }
     {
+      inherit (config.dotfiles) checkout;
       source = "homedir";
       directory = config.home.homeDirectory;
     }

@@ -19,33 +19,26 @@
       checkout = builtins.getEnv "PWD";
       home = builtins.getEnv "HOME";
       inherit (nixpkgs) lib;
-      selectFiles = import ./nix/link-sources.nix { inherit checkout lib pkgs; };
       mkHome =
         extraModules:
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           modules = [
-            ./nix/home.nix
-            ({ config, ... }: {
-              _module.args.linkFiles =
-                mappings:
-                lib.mkMerge (
-                  map (file: {
-                    ${lib.path.removePrefix (/. + home) (/. + file.target)}.source = lib.mkDefinition {
-                      file = file.source;
-                      value = config.lib.file.mkOutOfStoreSymlink file.source;
-                    };
-                  }) (lib.concatMap selectFiles mappings)
-                );
+            ./nix/core.nix
+            {
+              dotfiles.checkout = checkout;
               home.username = builtins.getEnv "USER";
               home.homeDirectory = home;
               home.stateVersion = "26.11";
-            })
+            }
           ]
           ++ extraModules;
         };
     in
     {
+      # Import from another flake to extend core; see nix/README.md.
+      homeManagerModules.core = ./nix/core.nix;
+
       homeConfigurations =
         assert lib.assertMsg (
           lib.hasPrefix "/" checkout
@@ -54,7 +47,7 @@
         ) "Run from the dotfiles checkout root with --impure.";
         assert lib.assertMsg (lib.hasPrefix "/" home) "HOME must be an absolute path.";
         {
-          portable = mkHome [ ];
+          core = mkHome [ ];
           personal = mkHome [ ./nix/personal.nix ];
         };
 
