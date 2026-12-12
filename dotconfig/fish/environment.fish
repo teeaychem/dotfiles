@@ -68,9 +68,20 @@ set -gx PATH $ordered_path
 
 # Fish needs an explicit path type for colon-separated names ending in DIRS.
 set -gx --path XDG_DATA_DIRS $XDG_DATA_DIRS
-for dir in /usr/share /usr/local/share /nix/var/nix/profiles/default/share "$profile/share"
+set -l data_dirs /usr/share /usr/local/share /nix/var/nix/profiles/default/share "$profile/share"
+test -n "$prefix"; and set -a data_dirs "$prefix/share"
+for dir in $data_dirs
     contains -- "$dir" $XDG_DATA_DIRS; or set -gp XDG_DATA_DIRS "$dir"
 end
 set -gx --path TERMINFO_DIRS $TERMINFO_DIRS
 contains -- "$profile/share/terminfo" $TERMINFO_DIRS; or set -gp TERMINFO_DIRS "$profile/share/terminfo"
 contains -- /usr/share/terminfo $TERMINFO_DIRS; or set -ga TERMINFO_DIRS /usr/share/terminfo
+
+# fish derives its vendor completion and function paths from XDG_DATA_DIRS
+# before config runs, so extend them for directories added above.
+for dir in $XDG_DATA_DIRS
+    set -l completions "$dir/fish/vendor_completions.d"
+    set -l functions "$dir/fish/vendor_functions.d"
+    test -d "$completions"; and not contains -- "$completions" $fish_complete_path; and set -ga fish_complete_path "$completions"
+    test -d "$functions"; and not contains -- "$functions" $fish_function_path; and set -ga fish_function_path "$functions"
+end
