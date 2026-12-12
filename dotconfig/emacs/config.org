@@ -956,6 +956,8 @@ Restart Emacs afterwards to load the rebuilt grammars."
   (setf (alist-get 'rustfmt apheleia-formatters)
         '("rustfmt" "--edition" (or (bound-and-true-p rust-edition) "2024") "--quiet" "--emit" "stdout"))
 
+  ;; Explicit -i 2: shfmt ignores .editorconfig for files it doesn't match, such as extensionless scripts.
+  (setf (alist-get 'shfmt apheleia-formatters) '("shfmt" "-filename" filepath "-i" "2" "-"))
   (setf (alist-get 'sh-mode apheleia-mode-alist) 'shfmt)
 
   :bind (:map format-prefix-map
