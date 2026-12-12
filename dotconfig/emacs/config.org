@@ -264,6 +264,11 @@ Parts from http://pragmaticemacs.com/emacs/auto-save-and-backup-every-save/
                             "\\|^\\.DS_Store\\'"
                             "\\|^\\.\\(?:svn\\|git\\)\\'"))
 
+  :bind
+  (:map dired-mode-map
+        ("C-<up>" . dired-up-directory)
+        ("C-<down>" . dired-find-file))
+
   :hook
   (dired-mode . dired-omit-mode))
 #+end_src
@@ -1357,8 +1362,7 @@ With a prefix argument, choose the docsets instead."
     "Retry KKP once after an unsuccessful setup attempt."
     (let* ((frame (selected-frame))
            (terminal (frame-terminal frame))
-           (state (and (terminal-live-p terminal)
-                       (kkp--terminal-state terminal))))
+           (state (and (terminal-live-p terminal) (kkp--terminal-state terminal))))
       (when (and global-kkp-mode
                  state
                  (not (display-graphic-p terminal))
@@ -1366,18 +1370,15 @@ With a prefix argument, choose the docsets instead."
                  (kkp--state-setup-visited state)
                  (not (kkp--state-setup-started state))
                  (not (kkp--state-enhancements state))
-                 (not (terminal-parameter
-                       terminal 'my/kkp-retry-attempted)))
+                 (not (terminal-parameter terminal 'my/kkp-retry-attempted)))
         (set-terminal-parameter terminal 'my/kkp-retry-attempted t)
         (kkp-enable-in-terminal terminal))))
 
   (global-kkp-mode 1)
 
   ;; Re-register by name so reloading this configuration remains idempotent.
-  (remove-function after-focus-change-function
-                   #'my/kkp-retry-failed-setup)
-  (add-function :after after-focus-change-function
-                #'my/kkp-retry-failed-setup)
+  (remove-function after-focus-change-function #'my/kkp-retry-failed-setup)
+  (add-function :after after-focus-change-function #'my/kkp-retry-failed-setup)
 
   ;; KKP preserves Shift on printable keys. Mirror the standard Meta
   ;; punctuation bindings on their physical KKP events.
@@ -1685,12 +1686,10 @@ Keep existing cursors and avoid duplicate positions."
 #+begin_src emacs-lisp
 (use-package diff-hl
   :elpaca t
-  :after magit
+  :demand t
 
   :custom
-  (diff-hl-draw-borders nil)
   (diff-hl-side 'left)
-  (diff-hl-bmp-max-width 10)
   (diff-hl-margin-symbols-alist '((insert . "+")
                                   (delete . "-")
                                   (change . "/")
@@ -1936,14 +1935,6 @@ Keep existing cursors and avoid duplicate positions."
 (use-package fish-mode
   :elpaca t
   :mode "\\.fish\\'")
-#+end_src
-
-** forth
-
-#+begin_src emacs-lisp
-(use-package forth-mode
-  :elpaca nil
-  :defer t)
 #+end_src
 
 ** LaTeX
@@ -2814,7 +2805,7 @@ maybe: https://github.com/casouri/eldoc-box
       (setf (plist-get provider :triggerCharacters)
             (vconcat (remove " " (append triggers nil))))))
 
-  (add-hook 'eglot-managed-mode-hook #'my/eglot-disable-inlay-hints)
+  ;; (add-hook 'eglot-managed-mode-hook #'my/eglot-disable-inlay-hints)
   (add-hook 'eglot-managed-mode-hook #'my/eglot-mlir-drop-space-trigger)
 
   ;; (add-to-list 'eglot-stay-out-of 'flymake)
@@ -2846,8 +2837,7 @@ maybe: https://github.com/casouri/eldoc-box
                                         ,(lambda (&optional _interactive project)
                                            (let ((default-directory (if project (project-root project) default-directory)))
                                              (list (or (pet-executable-find "ty") "ty") "server")))))
-  (add-to-list 'eglot-server-programs '(rust-ts-mode . ("rust-analyzer"
-                                                        :initializationOptions (:check (:command "clippy")))))
+  (add-to-list 'eglot-server-programs '(rust-ts-mode . ("rust-analyzer" :initializationOptions (:check (:command "clippy")))))
   (add-to-list 'eglot-server-programs '((toml-ts-mode conf-toml-mode) . ("taplo" "lsp" "stdio")))
 
   (add-to-list 'eglot-server-programs `((mlir-mode :language-id "mlir") . llvm-tools-eglot-mlir))
