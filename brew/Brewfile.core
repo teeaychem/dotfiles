@@ -1,7 +1,4 @@
-brew "cmake"
 brew "gdb"
-brew "gforth"
-brew "lld"
 brew "texlive"
 
 # python

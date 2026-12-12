@@ -16,10 +16,12 @@ config=
 
 for arg in "$@"; do
   case $arg in
-    --update) update=true ;;
-    --check) check=true ;;
-    -*) echo "unknown option: $arg" >&2; exit 2 ;;
-    *) config=$arg ;;
+  --update) update=true ;;
+  --check) check=true ;;
+  -*)
+    echo "unknown option: $arg" >&2; exit 2
+    ;;
+  *) config=$arg ;;
   esac
 done
 if [ -z "$config" ]; then
@@ -69,8 +71,8 @@ installed=()
 counterparts=()
 while read -r kind drv; do
   case $kind in
-    installed) installed+=("$drv^*") ;;
-    counterpart) counterparts+=("$drv^*") ;;
+  installed) installed+=("$drv^*") ;;
+  counterpart) counterparts+=("$drv^*") ;;
   esac
 done <"$tmp/derivations.txt"
 

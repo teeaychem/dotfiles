@@ -9,6 +9,12 @@
 let
   xdg = builtins.getEnv "XDG_CONFIG_HOME";
 
+  buildToolPackages = [
+    pkgs.cmake
+    pkgs.lld
+    pkgs.ninja
+  ];
+
   dataPackages = [
     pkgs.bitwise
     pkgs.dasel
@@ -144,7 +150,8 @@ in
   programs.home-manager.enable = true;
 
   home.packages =
-    dataPackages
+    buildToolPackages
+    ++ dataPackages
     ++ diffPackages
     ++ editingPackages
     ++ formattingPackages
