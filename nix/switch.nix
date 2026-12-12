@@ -1,14 +1,18 @@
 # Classifies the packages of a Home Manager configuration for nix/switch.
 # Only packages declared outside Home Manager's own modules are considered.
 # A package is checked when it is exactly pkgs.<name> or pkgsStable.<name>, where <name> is its
-# pname or the name part of its derivation name (shellcheck's pname is ShellCheck);
-# anything else (overrides, wrappers, renamed or nested attributes) is listed as not checked.
-#   build = null:   the derivations to dry-run, one per line.
-#   build = string: the dry-run's derivations to build, one per line; returns the report,
-#                   whose first line is "ok" or "blocked".
+# pname or the name part of its derivation name (shellcheck's pname is ShellCheck).
+# Anything else (overrides, wrappers, renamed or nested attributes) is not checked itself,
+# but other derivations it would build are reported.
+#   part = "derivations": a line "installed <drv>" for every package, and "counterpart <drv>"
+#                         for the other package set's version of each checked package.
+#   part = "report":      build and counterpartBuild list the derivations each dry-run would
+#                         build, one per line; the report's first line is "ok" or "blocked".
 {
   cfg,
-  build ? null,
+  part,
+  build ? "",
+  counterpartBuild ? "",
 }:
 let
   inherit (cfg._module.args) pkgs pkgsStable;
@@ -41,13 +45,11 @@ let
         in
         if unstable != null && unstable.drvPath == p.drvPath then
           {
-            inherit attr;
             source = "pkgs";
             counterpart = stable;
           }
         else if stable != null && stable.drvPath == p.drvPath then
           {
-            inherit attr;
             source = "pkgsStable";
             counterpart = unstable;
           }
@@ -57,7 +59,6 @@ let
     in
     {
       inherit (p) name drvPath;
-      attr = found.attr or null;
       source = found.source or null;
       counterpartSet = if (found.source or null) == "pkgs" then "pkgsStable" else "pkgs";
       counterpartDrv = if (found.counterpart or null) == null then null else found.counterpart.drvPath;
@@ -72,37 +73,51 @@ let
   );
   packages = map describe (builtins.filter builtins.isAttrs declared);
   checked = builtins.filter (p: p.source != null) packages;
+  unchecked = builtins.filter (p: p.source == null) packages;
 
-  derivations = lib.unique (
-    lib.concatMap (p: [ p.drvPath ] ++ lib.optional (p.counterpartDrv != null) p.counterpartDrv) checked
-  );
+  derivations =
+    map (p: "installed ${p.drvPath}") packages
+    ++ map (p: "counterpart ${p.counterpartDrv}") (
+      builtins.filter (p: p.counterpartDrv != null) checked
+    );
 
-  toBuild = builtins.filter (l: l != "") (lib.splitString "\n" build);
-  cached = drv: drv != null && !(builtins.elem drv toBuild);
+  lines = s: builtins.filter (l: l != "") (lib.splitString "\n" s);
+  toBuild = lines build;
+  counterpartToBuild = lines counterpartBuild;
+  counterpartCached = drv: drv != null && !(builtins.elem drv counterpartToBuild);
 
-  missing = builtins.filter (p: !cached p.drvPath) checked;
+  missing = builtins.filter (p: builtins.elem p.drvPath toBuild) checked;
+  # Derivations to build that are not themselves installed packages.
+  dependencies = builtins.filter (d: !(builtins.elem d (map (p: p.drvPath) packages))) toBuild;
   movable = builtins.filter (
-    p: p.source == "pkgsStable" && cached p.drvPath && cached p.counterpartDrv
+    p:
+    p.source == "pkgsStable" && !(builtins.elem p.drvPath toBuild) && counterpartCached p.counterpartDrv
   ) checked;
-  unchecked = map (p: p.name) (builtins.filter (p: p.source == null) packages);
 
+  drvName =
+    d:
+    let
+      base = baseNameOf d;
+    in
+    lib.removeSuffix ".drv" (builtins.substring 33 (builtins.stringLength base) base);
   suggestion =
     p:
     if p.counterpartDrv == null then
       "not in ${p.counterpartSet}"
-    else if cached p.counterpartDrv then
+    else if counterpartCached p.counterpartDrv then
       "could move to ${p.counterpartSet}"
     else
       "not cached in ${p.counterpartSet} either";
-  section = title: lines: lib.optionals (lines != [ ]) ([ title ] ++ map (l: "  " + l) lines);
+  section = title: entries: lib.optionals (entries != [ ]) ([ title ] ++ map (e: "  " + e) entries);
 
   report = [
-    (if missing == [ ] then "ok" else "blocked")
+    (if missing == [ ] && dependencies == [ ] then "ok" else "blocked")
   ]
   ++ section "Not in the binary cache (would build):" (
     map (p: "${p.name} (${p.source}): ${suggestion p}") missing
   )
+  ++ section "Would also build (dependencies):" (map drvName dependencies)
   ++ section "Could move to pkgs:" (map (p: p.name) movable)
-  ++ section "Not checked:" unchecked;
+  ++ section "Not matched to pkgs or pkgsStable (dependencies checked):" (map (p: p.name) unchecked);
 in
-lib.concatLines (if build == null then derivations else report)
+lib.concatLines (if part == "derivations" then derivations else report)

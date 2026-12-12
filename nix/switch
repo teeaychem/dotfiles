@@ -40,38 +40,52 @@ if $update; then
   lock=$tmp/flake.lock
 fi
 
-# classify [build-list-file]: without a file, the derivations to dry-run; with one, the report.
+# classify derivations | classify report <build-file> <counterpart-build-file>
 classify() {
-  local build=null
-  if [ $# -gt 0 ]; then build="builtins.readFile \"$1\""; fi
+  local args="part = \"$1\";"
+  if [ $# -gt 1 ]; then
+    args="$args build = builtins.readFile \"$2\"; counterpartBuild = builtins.readFile \"$3\";"
+  fi
   nix eval --raw --impure --reference-lock-file "$lock" ".#homeConfigurations.$config" \
-    --apply "cfg: import \"$PWD/nix/switch.nix\" { inherit cfg; build = $build; }"
+    --apply "cfg: import \"$PWD/nix/switch.nix\" { inherit cfg; $args }"
 }
 
-classify >"$tmp/derivations.txt"
-
-# A derivation is cached unless the dry-run lists it as one to build; this uses Nix's own substituters.
-installables=()
-while IFS= read -r drv; do
-  installables+=("$drv^*")
-done <"$tmp/derivations.txt"
-: >"$tmp/build.txt"
-if [ "${#installables[@]}" -gt 0 ]; then
-  if ! nix build --dry-run --no-link "${installables[@]}" >"$tmp/dry-run.txt" 2>&1; then
+# dry_run <output-file> [derivation...]: writes the derivations the dry-run would build.
+# A derivation not listed is cached; this uses Nix's own substituters.
+dry_run() {
+  local out=$1
+  shift
+  : >"$out"
+  [ $# -gt 0 ] || return 0
+  if ! nix build --dry-run --no-link "$@" >"$tmp/dry-run.txt" 2>&1; then
     cat "$tmp/dry-run.txt" >&2
     exit 1
   fi
-  grep -E '^ +/.*\.drv$' "$tmp/dry-run.txt" | sed -E 's/^ +//' >"$tmp/build.txt" || true
-fi
+  grep -E '^ +/.*\.drv$' "$tmp/dry-run.txt" | sed -E 's/^ +//' >"$out" || true
+}
 
-classify "$tmp/build.txt" >"$tmp/report.txt"
+classify derivations >"$tmp/derivations.txt"
+installed=()
+counterparts=()
+while read -r kind drv; do
+  case $kind in
+    installed) installed+=("$drv^*") ;;
+    counterpart) counterparts+=("$drv^*") ;;
+  esac
+done <"$tmp/derivations.txt"
+
+# Separate runs: an uncached counterpart's dependencies must not count against the installed set.
+dry_run "$tmp/build.txt" ${installed[@]+"${installed[@]}"}
+dry_run "$tmp/counterpart-build.txt" ${counterparts[@]+"${counterparts[@]}"}
+
+classify report "$tmp/build.txt" "$tmp/counterpart-build.txt" >"$tmp/report.txt"
 {
   read -r status
   cat
 } <"$tmp/report.txt"
 
 if [ "$status" != ok ]; then
-  echo "Not switching: the packages above would build locally."
+  echo "Not switching."
   exit 1
 fi
 if $check; then
