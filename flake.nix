@@ -3,12 +3,19 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # Available to modules as pkgsStable.
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
-    { nixpkgs, home-manager, ... }:
+    {
+      nixpkgs,
+      nixpkgs-stable,
+      home-manager,
+      ...
+    }:
     let
       systems = [
         "aarch64-darwin"
@@ -19,12 +26,13 @@
       checkout = builtins.getEnv "PWD";
       home = builtins.getEnv "HOME";
       inherit (nixpkgs) lib;
+      core = import ./nix/core.nix { inherit nixpkgs-stable; };
       mkHome =
         extraModules:
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           modules = [
-            ./nix/core.nix
+            core
             {
               dotfiles.checkout = checkout;
               home.username = builtins.getEnv "USER";
@@ -37,7 +45,7 @@
     in
     {
       # Import from another flake to extend core; see nix/README.md.
-      homeManagerModules.core = ./nix/core.nix;
+      homeManagerModules.core = core;
 
       homeConfigurations =
         assert lib.assertMsg (

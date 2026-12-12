@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Switch Home Manager only when every nixpkgs package it installs is in a binary cache.
+# Written for bash 3.2, the system bash on macOS.
+#
+# Usage: nix/switch [--update] [--check] <configuration>
+#   --update       update flake inputs first; flake.lock is replaced only when the switch proceeds
+#   --check        report only; never writes flake.lock or switches
+#   configuration  a homeConfigurations name, e.g. core or personal
+#
+# nix/switch.nix decides which packages are checked and writes the report.
+set -euo pipefail
+
+update=false
+check=false
+config=
+
+for arg in "$@"; do
+  case $arg in
+    --update) update=true ;;
+    --check) check=true ;;
+    -*) echo "unknown option: $arg" >&2; exit 2 ;;
+    *) config=$arg ;;
+  esac
+done
+if [ -z "$config" ]; then
+  echo "usage: nix/switch [--update] [--check] <configuration>" >&2
+  exit 2
+fi
+
+cd "$(dirname "$0")/.."
+export PWD # flake.nix reads the checkout from $PWD
+
+# Physical path: nix flake update --output-lock-file rejects symlinked ancestors such as macOS /var.
+tmp=$(cd "$(mktemp -d)" && pwd -P)
+trap 'rm -rf "$tmp"' EXIT
+
+lock=flake.lock
+if $update; then
+  nix flake update --output-lock-file "$tmp/flake.lock"
+  lock=$tmp/flake.lock
+fi
+
+# classify [build-list-file]: without a file, the derivations to dry-run; with one, the report.
+classify() {
+  local build=null
+  if [ $# -gt 0 ]; then build="builtins.readFile \"$1\""; fi
+  nix eval --raw --impure --reference-lock-file "$lock" ".#homeConfigurations.$config" \
+    --apply "cfg: import \"$PWD/nix/switch.nix\" { inherit cfg; build = $build; }"
+}
+
+classify >"$tmp/derivations.txt"
+
+# A derivation is cached unless the dry-run lists it as one to build; this uses Nix's own substituters.
+installables=()
+while IFS= read -r drv; do
+  installables+=("$drv^*")
+done <"$tmp/derivations.txt"
+: >"$tmp/build.txt"
+if [ "${#installables[@]}" -gt 0 ]; then
+  if ! nix build --dry-run --no-link "${installables[@]}" >"$tmp/dry-run.txt" 2>&1; then
+    cat "$tmp/dry-run.txt" >&2
+    exit 1
+  fi
+  grep -E '^ +/.*\.drv$' "$tmp/dry-run.txt" | sed -E 's/^ +//' >"$tmp/build.txt" || true
+fi
+
+classify "$tmp/build.txt" >"$tmp/report.txt"
+{
+  read -r status
+  cat
+} <"$tmp/report.txt"
+
+if [ "$status" != ok ]; then
+  echo "Not switching: the packages above would build locally."
+  exit 1
+fi
+if $check; then
+  echo "All checked packages are cached."
+  exit 0
+fi
+
+if $update; then
+  cp "$tmp/flake.lock" flake.lock
+fi
+nix run .#home-manager -- switch --flake ".#$config" --impure

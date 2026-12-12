@@ -1,5 +1,6 @@
 {
   pkgs,
+  pkgsStable,
   config,
   lib,
   linkFiles,
@@ -51,7 +52,7 @@ let
 
   languageServerPackages = [
     pkgs.fish-lsp
-    pkgs.marksman
+    pkgsStable.marksman
     pkgs.neocmakelsp
     pkgs.nil
     pkgs.rust-analyzer
@@ -73,7 +74,7 @@ let
     pkgs.ruff
     pkgs.ty
     pkgs.typos
-    pkgs.pre-commit
+    pkgsStable.pre-commit
   ];
 
   monitoringPackages = [
