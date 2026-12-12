@@ -705,7 +705,6 @@ Preserve point and match data, and retain Isearch's visibility filtering."
       (:source rust-ts-mode :grammars (rust))
       (:source sh-script :grammars (bash zsh))
       (:source toml-ts-mode :grammars (toml))
-      (:source ("https://github.com/uben0/tree-sitter-typst" "master" "src") :grammars (typst))
       (:source yaml-ts-mode :grammars (yaml)))
     "Baseline entries with :source library symbols or recipes and :grammars lists.")
 
@@ -2241,14 +2240,6 @@ https://robert.kra.hn/posts/rust-emacs-setup/
   :mode ("\\.toml\\'" . toml-ts-mode))
 #+end_src
 
-** typst
-
-#+begin_src emacs-lisp
-(use-package typst-ts-mode
-  :elpaca (:repo "https://codeberg.org/meow_king/typst-ts-mode.git")
-  :mode ("\\.typ\\'" . typst-ts-mode))
-#+end_src
-
 ** yaml
 
 #+begin_src emacs-lisp
@@ -2844,7 +2835,6 @@ maybe: https://github.com/casouri/eldoc-box
 
   (add-to-list 'eglot-server-programs '(fish-mode . ("fish-lsp" "start")))
   (add-to-list 'eglot-server-programs '(latex-mode . ("texlab")))
-  (add-to-list 'eglot-server-programs '(typst-ts-mode . ("tinymist")))
   (add-to-list 'eglot-server-programs '((cmake-ts-mode) . ("neocmakelsp" "stdio")))
   (add-to-list 'eglot-server-programs '((markdown-mode gfm-mode markdown-ts-mode) . ("marksman" "server")))
   (add-to-list 'eglot-server-programs '((nix-mode nix-ts-mode) . ("nil")))

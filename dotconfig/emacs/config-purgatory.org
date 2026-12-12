@@ -156,3 +156,14 @@ Either override is sufficient at time of writing, though I expect fixing the las
   (tramp-use-scp-direct-remote-copying t)
   (tramp-verbose 2))
 #+end_src
+* COMMENT typst
+
+#+begin_src emacs-lisp
+(use-package typst-ts-mode
+  :elpaca (:repo "https://codeberg.org/meow_king/typst-ts-mode.git")
+  :mode ("\\.typ\\'" . typst-ts-mode))
+#+end_src
+
+  (add-to-list 'eglot-server-programs '(typst-ts-mode . ("tinymist")))
+
+  (:source ("https://github.com/uben0/tree-sitter-typst" "master" "src") :grammars (typst))
