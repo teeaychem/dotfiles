@@ -1939,6 +1939,10 @@ Keep existing cursors and avoid duplicate positions."
 
 ** LaTeX
 
+AUCTeX files are configured in separate blocks: =tex= does not load the others, so each block's =:config= runs when its own file loads.
+
+*** tex
+
 #+begin_src emacs-lisp
 (use-package tex
   :mode ("\\.tex\\'" . LaTeX-mode)
@@ -1955,14 +1959,6 @@ Keep existing cursors and avoid duplicate positions."
   (TeX-view-program-list '(("PDF Viewer" "/Applications/Skim.app/Contents/SharedSupport/displayline -r -b -g %n %o %b")))
   (TeX-view-program-selection '((output-pdf "PDF Viewer")))
 
-  (LaTeX-electric-left-right-brace t)
-  (LaTeX-math-abbrev-prefix "C-c 1")
-
-  (font-latex-fontify-script nil)
-  (font-latex-fontify-sectioning 'color)
-
-  (reftex-plug-into-AUCTeX t)
-
   :config
   (add-to-list 'TeX-command-list
                '("ClutTeX"
@@ -1975,15 +1971,7 @@ Keep existing cursors and avoid duplicate positions."
                  TeX-run-TeX nil (LaTeX-mode docTeX-mode)
                  :help "Force a LaTeXMk rebuild"))
 
-  ;; Keep TeX scripts visually inline; terminals do not benefit from scaled script faces.
-  ;; (set-face-attribute 'font-latex-math-face nil :foreground "pale violet red")
-  (set-face-attribute 'font-latex-subscript-face nil :height 'unspecified)
-  (set-face-attribute 'font-latex-superscript-face nil :height 'unspecified)
-
   :hook
-  (LaTeX-mode . electric-pair-mode)
-  (LaTeX-mode . LaTeX-math-mode)
-  (LaTeX-mode . reftex-mode)
   (LaTeX-mode . TeX-source-correlate-mode))
 #+end_src
 
@@ -1991,6 +1979,39 @@ Keep existing cursors and avoid duplicate positions."
   - Skim's displayline is used for forward search (from .tex to .pdf)
   - option -r reloads the file; option -b highlights the current line; option -g opens Skim in the background
   - For this to work, it seems one needs no spaces in the file name
+
+*** latex
+
+#+begin_src emacs-lisp
+(use-package latex
+  :elpaca nil
+  :defer t
+
+  :custom
+  (LaTeX-electric-left-right-brace t)
+  (LaTeX-math-abbrev-prefix "C-c 1")
+
+  (font-latex-fontify-script nil)
+  (font-latex-fontify-sectioning 'color)
+
+  :hook
+  (LaTeX-mode . electric-pair-mode)
+  (LaTeX-mode . LaTeX-math-mode))
+#+end_src
+
+*** reftex
+
+#+begin_src emacs-lisp
+(use-package reftex
+  :elpaca nil
+  :defer t
+
+  :custom
+  (reftex-plug-into-AUCTeX t)
+
+  :hook
+  (LaTeX-mode . reftex-mode))
+#+end_src
 
 ** lean4
 
