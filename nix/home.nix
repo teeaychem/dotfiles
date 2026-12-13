@@ -106,6 +106,7 @@ let
 
   viewingPackages = [
     pkgs.bat
+    pkgs.poppler-utils
     pkgs.tree
   ];
 
