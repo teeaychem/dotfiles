@@ -1191,7 +1191,7 @@ Restart Emacs afterwards to load the rebuilt grammars."
 
 #+begin_src emacs-lisp
 (use-package ghostel
-  :elpaca (:repo "https://github.com/dakra/ghostel" :files ("lisp/*.el"))
+  :elpaca t
   :defer t
 
   :custom
