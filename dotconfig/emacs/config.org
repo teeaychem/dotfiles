@@ -1195,6 +1195,7 @@ Restart Emacs afterwards to load the rebuilt grammars."
   :defer t
 
   :custom
+  (ghostel-module-directory (no-littering-expand-var-file-name "ghostel/"))
   (ghostel-tramp-shell-integration nil))
 #+end_src
 
@@ -2052,7 +2053,7 @@ https://github.com/llvm/llvm-project.git
   (let* ((recipe (elpaca<-recipe e))
          (repo-dir (elpaca<-source-dir e))
          (default-directory elpaca-directory)
-         (command `("git" "clone" "--filter=tree:0" "--sparse" ,(elpaca-git--repo-uri recipe) ,repo-dir)))
+         (command `("git" "clone" "--depth" "1" "--filter=blob:none" "--sparse" ,(elpaca-git--repo-uri recipe) ,repo-dir)))
     (if (file-exists-p repo-dir)
         (progn
           (elpaca-note e (format "%s exists. Skipping clone." repo-dir))
